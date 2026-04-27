@@ -2,9 +2,12 @@ import asyncio
 import traceback
 import uuid
 from contextlib import asynccontextmanager
+from pathlib import Path
 
 import httpx
 import structlog
+from alembic import command
+from alembic.config import Config
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import JSONResponse
 from starlette.middleware.base import BaseHTTPMiddleware
@@ -26,15 +29,46 @@ class CorrelationIDMiddleware(BaseHTTPMiddleware):
             response = await call_next(request)
             response.headers["X-Correlation-ID"] = cid
             return response
+        except Exception as exc:
+            # BaseHTTPMiddleware re-raises before FastAPI handlers fire;
+            # catch here so the 500 envelope is always returned.
+            tb = traceback.format_exc()
+            log.error(
+                "unhandled_exception",
+                path=str(request.url),
+                method=request.method,
+                exc_info=True,
+            )
+            if settings.is_production:
+                await notify_operator(
+                    f"{request.method} {request.url}\n\n{tb}"
+                )
+            return JSONResponse(
+                status_code=500,
+                content={"data": None, "error": "Internal server error"},
+            )
         finally:
             structlog.contextvars.clear_contextvars()
             correlation_id_var.reset(token)
 
 
+def _alembic_config() -> Config:
+    """Build Alembic Config relative to this file (not CWD)."""
+    backend_dir = Path(__file__).resolve().parent
+    cfg = Config(str(backend_dir / "alembic.ini"))
+    # script_location in alembic.ini is relative — resolve it explicitly
+    cfg.set_main_option("script_location", str(backend_dir / "alembic"))
+    return cfg
+
+
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     log.info("backend.startup", env=settings.env)
-    # Plan 02 will add: await asyncio.to_thread(command.upgrade, alembic_cfg, "head")
+    # Run Alembic migrations synchronously off the event loop
+    cfg = _alembic_config()
+    log.info("alembic.upgrade.start")
+    await asyncio.to_thread(command.upgrade, cfg, "head")
+    log.info("alembic.upgrade.complete")
     yield
     log.info("backend.shutdown")
 

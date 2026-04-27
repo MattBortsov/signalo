@@ -1,0 +1,30 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# Env
+.env
+.env.local
+.env.*.local
+
+# Pytest / coverage
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Alembic local DB
+*.sqlite
+
+# IDE
+.idea/
+.vscode/
+.DS_Store
+
+# Docker
+.docker/
+
+# Planning (internal)
+.planning/

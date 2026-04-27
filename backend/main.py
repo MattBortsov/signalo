@@ -1,0 +1,87 @@
+import asyncio
+import traceback
+import uuid
+from contextlib import asynccontextmanager
+
+import httpx
+import structlog
+from fastapi import FastAPI, HTTPException, Request
+from fastapi.responses import JSONResponse
+from starlette.middleware.base import BaseHTTPMiddleware
+
+from shared.config import get_settings
+from shared.logging_config import configure_logging, correlation_id_var
+
+settings = get_settings()
+configure_logging(service_name="backend", level=settings.log_level)
+log = structlog.get_logger()
+
+
+class CorrelationIDMiddleware(BaseHTTPMiddleware):
+    async def dispatch(self, request: Request, call_next):
+        cid = request.headers.get("X-Correlation-ID") or str(uuid.uuid4())
+        token = correlation_id_var.set(cid)
+        structlog.contextvars.bind_contextvars(correlation_id=cid)
+        try:
+            response = await call_next(request)
+            response.headers["X-Correlation-ID"] = cid
+            return response
+        finally:
+            structlog.contextvars.clear_contextvars()
+            correlation_id_var.reset(token)
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    log.info("backend.startup", env=settings.env)
+    # Plan 02 will add: await asyncio.to_thread(command.upgrade, alembic_cfg, "head")
+    yield
+    log.info("backend.shutdown")
+
+
+app = FastAPI(title="TG Vacancy Monitor", lifespan=lifespan)
+app.add_middleware(CorrelationIDMiddleware)
+
+
+async def notify_operator(message: str) -> None:
+    if not (settings.operator_chat_id and settings.telegram_bot_token):
+        return
+    url = f"https://api.telegram.org/bot{settings.telegram_bot_token}/sendMessage"
+    try:
+        async with httpx.AsyncClient(timeout=10.0) as client:
+            await client.post(
+                url,
+                json={"chat_id": settings.operator_chat_id, "text": f"ERROR:\n{message[:3500]}"},
+            )
+    except Exception as e:  # never let alerting crash the handler
+        log.error("operator_notify_failed", error=str(e))
+
+
+@app.exception_handler(HTTPException)
+async def http_exception_handler(request: Request, exc: HTTPException):
+    return JSONResponse(
+        status_code=exc.status_code,
+        content={"data": None, "error": exc.detail},
+    )
+
+
+@app.exception_handler(Exception)
+async def generic_exception_handler(request: Request, exc: Exception):
+    tb = traceback.format_exc()
+    log.error(
+        "unhandled_exception",
+        path=str(request.url),
+        method=request.method,
+        exc_info=True,
+    )
+    if settings.is_production:
+        await notify_operator(f"{request.method} {request.url}\n\n{tb}")
+    return JSONResponse(
+        status_code=500,
+        content={"data": None, "error": "Internal server error"},
+    )
+
+
+@app.get("/health")
+async def health() -> dict:
+    return {"data": {"status": "ok"}, "error": None}

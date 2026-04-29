@@ -64,13 +64,26 @@ def _alembic_config() -> Config:
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     log.info("backend.startup", env=settings.env)
-    # Run Alembic migrations synchronously off the event loop
+    # 1. Run Alembic migrations synchronously off the event loop (existing)
     cfg = _alembic_config()
     log.info("alembic.upgrade.start")
     await asyncio.to_thread(command.upgrade, cfg, "head")
     log.info("alembic.upgrade.complete")
-    yield
-    log.info("backend.shutdown")
+    # 2. Start the Telethon polling task (Phase 1; no-op if credentials missing)
+    # Local import: avoids early Telethon import on cold startup and keeps
+    # backend.main importable for tests that don't have Telethon configured.
+    from backend.ingestion.scheduler import start_polling_task  # noqa: PLC0415
+    polling_task = await start_polling_task(app)
+    try:
+        yield
+    finally:
+        if polling_task is not None:
+            polling_task.cancel()
+            try:
+                await polling_task
+            except asyncio.CancelledError:
+                pass
+        log.info("backend.shutdown")
 
 
 app = FastAPI(title="TG Vacancy Monitor", lifespan=lifespan)

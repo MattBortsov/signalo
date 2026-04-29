@@ -26,9 +26,20 @@ class Settings(BaseSettings):
     operator_chat_id: int | None = None
     env: str = "development"
 
-    # Gemini (Phase 1)
+    # Gemini (Phase 1 — required for INF-03; classification pipeline)
     gemini_api_key: str = ""
     gemini_model: str = "gemini-2.5-flash-lite"
+
+    # Telethon session (Phase 1 — non-interactive auth in containers)
+    telegram_session_name: str = "tgmonitor"
+    telegram_session_string: str = ""
+
+    # Poller intervals (Phase 1)
+    poller_interval_sec: int = 300
+    poller_jitter_sec: int = 30
+    poller_backfill_default: int = 50
+    poller_max_concurrent: int = 1
+    flood_sleep_threshold: int = 0  # 0 = surface FloodWait, do not auto-sleep
 
     # Service identifier (set per-process: "backend" or "bot")
     service_name: str = "backend"

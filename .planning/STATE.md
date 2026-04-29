@@ -3,13 +3,13 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: unknown
-stopped_at: Completed 01-schema-and-ingestion-03-PLAN.md
-last_updated: "2026-04-29T08:09:51.154Z"
+stopped_at: Completed 01-schema-and-ingestion-02-PLAN.md
+last_updated: "2026-04-29T08:12:47.000Z"
 progress:
   total_phases: 7
   completed_phases: 1
   total_plans: 7
-  completed_plans: 5
+  completed_plans: 6
 ---
 
 # Project State
@@ -49,6 +49,7 @@ Plan: 1 of 4
 | Phase 00-foundations P02 | 14min | 3 tasks | 7 files |
 | Phase 00-foundations P03 | prior session | 3 tasks | 5 files |
 | Phase 01-schema-and-ingestion P01 | 6 | 3 tasks | 5 files |
+| Phase 01-schema-and-ingestion P02 | 8 | 2 tasks | 8 files |
 | Phase 01-schema-and-ingestion P03 | 4 | 2 tasks | 5 files |
 
 ## Accumulated Context
@@ -81,6 +82,8 @@ Recent decisions affecting current work:
 - [Phase 01-schema-and-ingestion]: Dedup at both app layer (SELECT before INSERT for clean counter) and DB layer (IntegrityError catch for race safety)
 - [Phase 01-schema-and-ingestion]: access_hash cached on Source after first get_entity(); hot path skips resolution when both channel_id and access_hash are non-None
 - [Phase 01-schema-and-ingestion]: poll_source never raises: FloodWaitError and general Exception both caught; results returned in JobRunResult fields
+- [Phase 01-schema-and-ingestion]: X-Admin-Id header for admin auth in Phase 1 — intentional placeholder; Phase 4 replaces with Telegram bot identity from aiogram context
+- [Phase 01-schema-and-ingestion]: asyncio_default_test_loop_scope=session in pytest.ini prevents asyncpg 'different event loop' errors across DB integration tests
 
 ### Pending Todos
 

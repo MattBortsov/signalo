@@ -176,7 +176,7 @@ Phases execute in numeric order: 0 → 1 → 2 → 3 → 4 → 5 → 6
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 0. Foundations | 3/3 | Complete | 2026-04-27 |
-| 1. Schema & Ingestion | 1/4 | In Progress|  |
+| 1. Schema & Ingestion | 3/4 | In Progress|  |
 | 2. Classification Pipeline | 0/TBD | Not started | - |
 | 3. Subscriptions & Matching | 0/TBD | Not started | - |
 | 4. Bot UX & Delivery API | 0/TBD | Not started | - |

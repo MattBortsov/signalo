@@ -7,8 +7,8 @@
 
 ### Sources
 
-- [ ] **SRC-01**: Admin can add a Telegram channel as a source (by username or channel_id)
-- [ ] **SRC-02**: Admin can activate and deactivate a source channel
+- [x] **SRC-01**: Admin can add a Telegram channel as a source (by username or channel_id)
+- [x] **SRC-02**: Admin can activate and deactivate a source channel
 - [ ] **SRC-03**: Admin can trigger manual backfill of last N messages for a channel
 - [x] **SRC-04**: System stores channel metadata: channel_id, username, title, is_active, last_message_id, last_checked_at
 
@@ -125,8 +125,8 @@
 | INF-01 | Phase 0: Foundations | Complete |
 | INF-02 | Phase 0: Foundations | Complete |
 | INF-03 | Phase 1: Schema & Ingestion | Complete |
-| SRC-01 | Phase 1: Schema & Ingestion | Pending |
-| SRC-02 | Phase 1: Schema & Ingestion | Pending |
+| SRC-01 | Phase 1: Schema & Ingestion | Complete |
+| SRC-02 | Phase 1: Schema & Ingestion | Complete |
 | SRC-03 | Phase 1: Schema & Ingestion | Pending |
 | SRC-04 | Phase 1: Schema & Ingestion | Complete |
 | ING-01 | Phase 1: Schema & Ingestion | Complete |

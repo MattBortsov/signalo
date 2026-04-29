@@ -3,13 +3,13 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: unknown
-stopped_at: Completed 01-schema-and-ingestion-02-PLAN.md
-last_updated: "2026-04-29T08:12:47.000Z"
+stopped_at: Completed 01-schema-and-ingestion-04-PLAN.md
+last_updated: "2026-04-29T12:51:02.552Z"
 progress:
   total_phases: 7
-  completed_phases: 1
+  completed_phases: 2
   total_plans: 7
-  completed_plans: 6
+  completed_plans: 7
 ---
 
 # Project State
@@ -23,8 +23,8 @@ See: .planning/PROJECT.md (updated 2026-04-27)
 
 ## Current Position
 
-Phase: 01 (schema-and-ingestion) — EXECUTING
-Plan: 1 of 4
+Phase: 01 (schema-and-ingestion) — COMPLETE
+Plan: 4 of 4
 
 ## Performance Metrics
 
@@ -51,6 +51,7 @@ Plan: 1 of 4
 | Phase 01-schema-and-ingestion P01 | 6 | 3 tasks | 5 files |
 | Phase 01-schema-and-ingestion P02 | 8 | 2 tasks | 8 files |
 | Phase 01-schema-and-ingestion P03 | 4 | 2 tasks | 5 files |
+| Phase 01 P04 | 7 | 2 tasks | 8 files |
 
 ## Accumulated Context
 
@@ -84,6 +85,9 @@ Recent decisions affecting current work:
 - [Phase 01-schema-and-ingestion]: poll_source never raises: FloodWaitError and general Exception both caught; results returned in JobRunResult fields
 - [Phase 01-schema-and-ingestion]: X-Admin-Id header for admin auth in Phase 1 — intentional placeholder; Phase 4 replaces with Telegram bot identity from aiogram context
 - [Phase 01-schema-and-ingestion]: asyncio_default_test_loop_scope=session in pytest.ini prevents asyncpg 'different event loop' errors across DB integration tests
+- [Phase 01]: Per-cycle Telethon connection (open/close each cycle) accepted for v1 — simpler cancellation; revisit if low-volume polling proves wasteful
+- [Phase 01]: NullPool in test engine: asyncpg connections bind to the event loop that first uses them; NullPool disables pooling so each test's function-scoped loop gets fresh connections
+- [Phase 01]: asyncio_default_fixture_loop_scope (not asyncio_default_test_loop_scope) is correct for pytest-asyncio 0.24.0; wrong key was silently ignored causing cross-test loop errors
 
 ### Pending Todos
 
@@ -97,6 +101,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-04-29T08:09:51.151Z
-Stopped at: Completed 01-schema-and-ingestion-03-PLAN.md
+Last session: 2026-04-29T12:51:02.550Z
+Stopped at: Completed 01-schema-and-ingestion-04-PLAN.md
 Resume file: None

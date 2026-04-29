@@ -13,7 +13,7 @@ Seven phases move from nothing to a fully operational vacancy alert system. Phas
 Decimal phases appear between their surrounding integers in numeric order.
 
 - [x] **Phase 0: Foundations** - Env contract, Docker Compose profiles with healthchecks, structured logging baseline, error reporting, admin bootstrap, test DB profile
-- [ ] **Phase 1: Schema & Ingestion** - PostgreSQL schema, Alembic migrations, Telethon poller wired end-to-end with per-job observability
+- [x] **Phase 1: Schema & Ingestion** - PostgreSQL schema, Alembic migrations, Telethon poller wired end-to-end with per-job observability (completed 2026-04-29)
 - [ ] **Phase 2: Classification Pipeline** - Rule-based prefilter + Gemini extraction produces normalized vacancy records
 - [ ] **Phase 3: Subscriptions & Matching** - User registration, filter profiles, and matching engine writes to delivery_queue
 - [ ] **Phase 4: Bot UX & Delivery API** - aiogram bot onboards users, FSM wizard, instant delivery happy path, vacancy card format
@@ -176,7 +176,7 @@ Phases execute in numeric order: 0 → 1 → 2 → 3 → 4 → 5 → 6
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 0. Foundations | 3/3 | Complete | 2026-04-27 |
-| 1. Schema & Ingestion | 3/4 | In Progress|  |
+| 1. Schema & Ingestion | 4/4 | Complete   | 2026-04-29 |
 | 2. Classification Pipeline | 0/TBD | Not started | - |
 | 3. Subscriptions & Matching | 0/TBD | Not started | - |
 | 4. Bot UX & Delivery API | 0/TBD | Not started | - |

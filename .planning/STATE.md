@@ -3,13 +3,13 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: unknown
-stopped_at: Completed 01-schema-and-ingestion-04-PLAN.md
-last_updated: "2026-04-29T12:51:02.552Z"
+stopped_at: Completed 02-classification-pipeline 02-01-PLAN.md
+last_updated: "2026-04-29T19:27:19.177Z"
 progress:
   total_phases: 7
   completed_phases: 2
-  total_plans: 7
-  completed_plans: 7
+  total_plans: 11
+  completed_plans: 8
 ---
 
 # Project State
@@ -19,12 +19,12 @@ progress:
 See: .planning/PROJECT.md (updated 2026-04-27)
 
 **Core value:** Users receive only the vacancies that match their personal filters — no noise, no duplicates, never the same posting twice.
-**Current focus:** Phase 01 — schema-and-ingestion
+**Current focus:** Phase 02 — classification-pipeline
 
 ## Current Position
 
-Phase: 01 (schema-and-ingestion) — COMPLETE
-Plan: 4 of 4
+Phase: 02 (classification-pipeline) — EXECUTING
+Plan: 2 of 4
 
 ## Performance Metrics
 
@@ -52,6 +52,7 @@ Plan: 4 of 4
 | Phase 01-schema-and-ingestion P02 | 8 | 2 tasks | 8 files |
 | Phase 01-schema-and-ingestion P03 | 4 | 2 tasks | 5 files |
 | Phase 01 P04 | 7 | 2 tasks | 8 files |
+| Phase 02-classification-pipeline P01 | 12 | 3 tasks | 6 files |
 
 ## Accumulated Context
 
@@ -88,6 +89,8 @@ Recent decisions affecting current work:
 - [Phase 01]: Per-cycle Telethon connection (open/close each cycle) accepted for v1 — simpler cancellation; revisit if low-volume polling proves wasteful
 - [Phase 01]: NullPool in test engine: asyncpg connections bind to the event loop that first uses them; NullPool disables pooling so each test's function-scoped loop gets fresh connections
 - [Phase 01]: asyncio_default_fixture_loop_scope (not asyncio_default_test_loop_scope) is correct for pytest-asyncio 0.24.0; wrong key was silently ignored causing cross-test loop errors
+- [Phase 02-classification-pipeline]: Alembic VARCHAR(32) version_num column too short for descriptive revision IDs; patched env.py version_table_impl to use VARCHAR(64)
+- [Phase 02-classification-pipeline]: SAEnum create_type=False on ORM models prevents duplicate PG type creation; migration handles explicit type creation with checkfirst=True
 
 ### Pending Todos
 
@@ -101,6 +104,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-04-29T12:51:02.550Z
-Stopped at: Completed 01-schema-and-ingestion-04-PLAN.md
+Last session: 2026-04-29T19:27:19.173Z
+Stopped at: Completed 02-classification-pipeline 02-01-PLAN.md
 Resume file: None

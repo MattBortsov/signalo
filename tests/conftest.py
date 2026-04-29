@@ -15,6 +15,23 @@ os.environ.setdefault("ADMIN_USER_IDS", "111,222")
 os.environ.setdefault("ENV", "development")
 os.environ.setdefault("LOG_LEVEL", "INFO")
 
+# Patch shared.database to use NullPool BEFORE any import of shared.database so
+# asyncpg connections are never held in a pool between tests. Without NullPool,
+# each async test function gets its own event loop (pytest-asyncio default) but
+# the module-level engine's connection pool retains connections from previous
+# loops, causing "Task got Future attached to a different loop" errors.
+from sqlalchemy.pool import NullPool  # noqa: E402
+import shared.database as _db_module  # noqa: E402
+from sqlalchemy.ext.asyncio import create_async_engine, async_sessionmaker, AsyncSession  # noqa: E402
+from shared.config import get_settings as _get_settings  # noqa: E402
+_settings = _get_settings()
+_db_module.engine = create_async_engine(
+    _settings.database_url, echo=False, poolclass=NullPool
+)
+_db_module.async_session_factory = async_sessionmaker(
+    _db_module.engine, expire_on_commit=False, class_=AsyncSession
+)
+
 
 @pytest.fixture
 def settings_factory():

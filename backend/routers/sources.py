@@ -1,4 +1,4 @@
-"""Admin CRUD for Telegram source channels (SRC-01, SRC-02, SRC-04)."""
+"""Admin CRUD for Telegram source channels (SRC-01, SRC-02, SRC-03, SRC-04)."""
 from __future__ import annotations
 
 import structlog
@@ -8,7 +8,9 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from backend.deps import get_db, require_admin
-from backend.schemas.sources import SourceCreate, SourceOut, SourceUpdate
+from backend.ingestion.poller import poll_source
+from backend.ingestion.telethon_client import build_telethon_client
+from backend.schemas.sources import BackfillRequest, SourceCreate, SourceOut, SourceUpdate
 from shared.models import Source
 
 log = structlog.get_logger()
@@ -91,3 +93,36 @@ async def delete_source(
     await db.commit()
     log.info("source.deleted", source_id=source_id, admin_id=admin_id)
     return _envelope({"deleted": True, "id": source_id})
+
+
+@router.post("/{source_id}/backfill")
+async def backfill_source(
+    source_id: int,
+    body: BackfillRequest | None = None,
+    admin_id: int = Depends(require_admin),
+    db: AsyncSession = Depends(get_db),
+):
+    """SRC-03: admin triggers a manual backfill of last N messages.
+
+    Calls poll_source synchronously and returns the JobRunResult so the
+    admin sees fetched / duplicates / retry counts in the response.
+
+    body.limit: optional override of settings.poller_backfill_default
+                (capped at 1000 via schema validation).
+    """
+    result = await db.execute(select(Source).where(Source.id == source_id))
+    source = result.scalar_one_or_none()
+    if source is None:
+        raise HTTPException(status_code=404, detail="source not found")
+    backfill_limit = body.limit if body else None
+    async with build_telethon_client() as client:
+        job = await poll_source(source, client, db, backfill_limit=backfill_limit)
+    log.info(
+        "source.backfill_triggered",
+        source_id=source_id,
+        admin_id=admin_id,
+        job_run_id=job.job_run_id,
+        messages_fetched=job.messages_fetched,
+        duplicates_skipped=job.duplicates_skipped,
+    )
+    return _envelope(job.to_dict())

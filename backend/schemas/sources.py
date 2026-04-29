@@ -30,3 +30,7 @@ class SourceOut(BaseModel):
     flood_wait_until: datetime | None
     created_at: datetime
     updated_at: datetime
+
+
+class BackfillRequest(BaseModel):
+    limit: int | None = Field(default=None, ge=1, le=1000)

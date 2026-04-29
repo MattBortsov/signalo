@@ -41,6 +41,13 @@ class Settings(BaseSettings):
     poller_max_concurrent: int = 1
     flood_sleep_threshold: int = 0  # 0 = surface FloodWait, do not auto-sleep
 
+    # Classification pipeline (Phase 2)
+    classification_batch_size: int = 50
+    classification_loop_interval_sec: int = 120
+    classification_loop_jitter_sec: int = 15
+    confidence_reject_threshold: float = 0.5  # below this → status=rejected, fields stored nullable (CLS-04)
+    gemini_request_timeout_sec: int = 30
+
     # Service identifier (set per-process: "backend" or "bot")
     service_name: str = "backend"
 

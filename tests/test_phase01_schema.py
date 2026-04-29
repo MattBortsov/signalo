@@ -220,18 +220,25 @@ def _cfg():
 
 @pytest.mark.skipif(not _testdb_reachable(), reason="Test DB unreachable — start `docker compose --profile test up -d db_test` first")
 def test_alembic_upgrade_head_creates_phase1_tables():
+    import asyncio
     from alembic import command
-    from sqlalchemy import create_engine, inspect
+    from sqlalchemy.ext.asyncio import create_async_engine
 
     cfg = _cfg()
     command.upgrade(cfg, "head")
-    sync_url = os.environ["DATABASE_URL"].replace("+asyncpg", "")
-    engine = create_engine(sync_url)
-    names = set(inspect(engine).get_table_names())
+
+    async def _get_tables() -> set:
+        from sqlalchemy import inspect as sa_inspect
+        engine = create_async_engine(os.environ["DATABASE_URL"])
+        async with engine.connect() as conn:
+            names = await conn.run_sync(lambda sync_conn: set(sa_inspect(sync_conn).get_table_names()))
+        await engine.dispose()
+        return names
+
+    names = asyncio.run(_get_tables())
     assert "sources" in names
     assert "raw_messages" in names
     assert "source_channels" in names  # Phase 0 table not removed
-    engine.dispose()
 
 
 @pytest.mark.skipif(not _testdb_reachable(), reason="Test DB unreachable — start `docker compose --profile test up -d db_test` first")

@@ -6,6 +6,7 @@ profile DB (ports 5433) and import this conftest.
 """
 import os
 import pytest
+import pytest_asyncio
 
 # Set sane defaults BEFORE any shared.* import so get_settings() doesn't fail
 os.environ.setdefault("DATABASE_URL", "postgresql+asyncpg://postgres:changeme@localhost:5432/tgmonitor_test")
@@ -24,6 +25,9 @@ from sqlalchemy.pool import NullPool  # noqa: E402
 import shared.database as _db_module  # noqa: E402
 from sqlalchemy.ext.asyncio import create_async_engine, async_sessionmaker, AsyncSession  # noqa: E402
 from shared.config import get_settings as _get_settings  # noqa: E402
+from aiogram.fsm.context import FSMContext  # noqa: E402
+from aiogram.fsm.storage.base import StorageKey  # noqa: E402
+from aiogram.fsm.storage.memory import MemoryStorage  # noqa: E402
 _settings = _get_settings()
 _db_module.engine = create_async_engine(
     _settings.database_url, echo=False, poolclass=NullPool
@@ -62,3 +66,16 @@ async def app_client():
     transport = httpx.ASGITransport(app=app)
     async with httpx.AsyncClient(transport=transport, base_url="http://test") as client:
         yield client
+
+
+@pytest_asyncio.fixture
+async def fsm_storage():
+    storage = MemoryStorage()
+    yield storage
+    await storage.close()
+
+
+@pytest_asyncio.fixture
+async def fsm_context(fsm_storage):
+    key = StorageKey(bot_id=1, chat_id=1, user_id=1)
+    return FSMContext(storage=fsm_storage, key=key)

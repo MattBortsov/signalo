@@ -19,6 +19,7 @@ from shared.config import get_settings
 from shared.database import async_session_factory
 from shared.logging_config import configure_logging
 from shared.models import Subscription, User
+from bot.delivery.loop import run_delivery_loop
 from bot.fsm.wizard import wizard_router
 from bot.middleware import CorrelationIDMiddleware
 
@@ -180,9 +181,15 @@ async def build_dispatcher() -> tuple[Bot, Dispatcher]:
 async def main() -> None:
     log.info("bot.startup", env=settings.env)
     bot, dp = await build_dispatcher()
+    delivery_task = asyncio.create_task(run_delivery_loop(bot), name="delivery_loop")
     try:
         await dp.start_polling(bot)
     finally:
+        delivery_task.cancel()
+        try:
+            await delivery_task
+        except asyncio.CancelledError:
+            pass
         await bot.session.close()
         log.info("bot.shutdown")
 

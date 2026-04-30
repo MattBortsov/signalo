@@ -149,6 +149,9 @@ class Vacancy(Base):
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), onupdate=func.now(), nullable=False
     )
+    raw_message: Mapped["RawMessage | None"] = relationship(
+        "RawMessage", foreign_keys=[raw_message_id], lazy="select"
+    )
 
 
 class User(Base):
@@ -199,6 +202,8 @@ class DeliveryQueue(Base):
     matched_criteria: Mapped[list] = mapped_column(JSONB, nullable=False, server_default="[]")
     status: Mapped[str] = mapped_column(String(16), nullable=False, server_default="pending", index=True)  # pending|sent|failed
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    vacancy: Mapped["Vacancy"] = relationship("Vacancy", foreign_keys=[vacancy_id], lazy="select")
+    user: Mapped["User"] = relationship("User", foreign_keys=[user_id], lazy="select")
 
 
 class DeliveryLog(Base):

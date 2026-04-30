@@ -53,6 +53,10 @@ class Settings(BaseSettings):
     matching_loop_jitter_sec: int = 15
     matching_batch_size: int = 100
 
+    # Delivery loop (Phase 4)
+    delivery_loop_interval_sec: int = 30
+    delivery_loop_batch_size: int = 50
+
     # Service identifier (set per-process: "backend" or "bot")
     service_name: str = "backend"
 

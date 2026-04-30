@@ -6,13 +6,16 @@ raw_messages, telegram_sessions, etc.
 """
 import enum
 from datetime import datetime
-from sqlalchemy import BigInteger, Boolean, DateTime, Enum as SAEnum, Float, ForeignKey, Integer, String, Text, UniqueConstraint, func
+from sqlalchemy import ARRAY, BigInteger, Boolean, DateTime, Enum as SAEnum, Float, ForeignKey, Integer, String, Text, UniqueConstraint, func, true as sa_true
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from shared.database import Base
 
-__all__ = ["Base", "SourceChannel", "Source", "RawMessage", "ClassificationStatus", "VacancyStatus", "Vacancy"]
+__all__ = [
+    "Base", "SourceChannel", "Source", "RawMessage", "ClassificationStatus", "VacancyStatus", "Vacancy",
+    "User", "Subscription", "DeliveryQueue", "DeliveryLog",
+]
 
 
 class ClassificationStatus(str, enum.Enum):
@@ -137,3 +140,59 @@ class Vacancy(Base):
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), onupdate=func.now(), nullable=False
     )
+
+
+class User(Base):
+    __tablename__ = "users"
+    __table_args__ = (
+        UniqueConstraint("telegram_user_id", name="uq_users_telegram_user_id"),
+    )
+    id: Mapped[int] = mapped_column(primary_key=True)
+    telegram_user_id: Mapped[int] = mapped_column(BigInteger, nullable=False, index=True)
+    username: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    language: Mapped[str] = mapped_column(String(8), nullable=False, server_default="en")
+    timezone: Mapped[str] = mapped_column(String(64), nullable=False, server_default="UTC")
+    notifications_enabled: Mapped[bool] = mapped_column(Boolean, nullable=False, server_default=sa_true())
+    delivery_mode: Mapped[str] = mapped_column(String(16), nullable=False, server_default="instant")  # instant|digest
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+
+
+class Subscription(Base):
+    __tablename__ = "subscriptions"
+    __table_args__ = (
+        UniqueConstraint("user_id", name="uq_subscriptions_user_id"),
+    )
+    id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
+    is_active: Mapped[bool] = mapped_column(Boolean, nullable=False, server_default=sa_true())
+    include_keywords: Mapped[list[str]] = mapped_column(ARRAY(Text), nullable=False, server_default="{}")
+    exclude_keywords: Mapped[list[str]] = mapped_column(ARRAY(Text), nullable=False, server_default="{}")
+    skills: Mapped[list[str]] = mapped_column(ARRAY(Text), nullable=False, server_default="{}")
+    locations: Mapped[list[str]] = mapped_column(ARRAY(Text), nullable=False, server_default="{}")
+    work_formats: Mapped[list[str]] = mapped_column(ARRAY(Text), nullable=False, server_default="{}")
+    seniority_levels: Mapped[list[str]] = mapped_column(ARRAY(Text), nullable=False, server_default="{}")
+    salary_min_usd: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    salary_min_rub: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now(), nullable=False)
+
+
+class DeliveryQueue(Base):
+    __tablename__ = "delivery_queue"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
+    vacancy_id: Mapped[int] = mapped_column(ForeignKey("vacancies.id", ondelete="CASCADE"), nullable=False, index=True)
+    matched_criteria: Mapped[list] = mapped_column(JSONB, nullable=False, server_default="[]")
+    status: Mapped[str] = mapped_column(String(16), nullable=False, server_default="pending", index=True)  # pending|sent|failed
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+
+
+class DeliveryLog(Base):
+    __tablename__ = "delivery_log"
+    __table_args__ = (
+        UniqueConstraint("user_id", "vacancy_id", name="uq_delivery_log_user_vacancy"),
+    )
+    id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
+    vacancy_id: Mapped[int] = mapped_column(ForeignKey("vacancies.id", ondelete="CASCADE"), nullable=False, index=True)
+    delivered_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), nullable=False)

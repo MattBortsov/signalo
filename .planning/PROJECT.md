@@ -17,12 +17,19 @@ Users receive only the vacancies that match their personal filters — no noise,
 - ✓ Raw message ingestion from Telegram channels — existing
 - ✓ PostgreSQL persistence via async SQLAlchemy — existing
 - ✓ Docker Compose deployment — existing
+- ✓ Source + RawMessage ORM models with cross-channel deduplication — Validated in Phase 01: schema-and-ingestion
+- ✓ Admin-only channel source management (CRUD API + backfill endpoint) — Validated in Phase 01: schema-and-ingestion
+- ✓ Telethon ingestion core with flood-wait handling and structured logging — Validated in Phase 01: schema-and-ingestion
+- ✓ Background polling loop wired into FastAPI lifespan — Validated in Phase 01: schema-and-ingestion
+
+### Validated
+
+- ✓ Hybrid vacancy classification: rule-based prefilter + Gemini extraction for ambiguous messages — Validated in Phase 02: classification-pipeline
+- ✓ Structured vacancy normalization: title, company, seniority, work format, location, salary, skills, contact — Validated in Phase 02: classification-pipeline
+- ✓ Cross-channel deduplication by fingerprint (company + title + first 300 chars + contact) — Validated in Phase 02: classification-pipeline
+- ✓ Admin-only GET /api/vacancies endpoint with status filter, pagination — Validated in Phase 02: classification-pipeline
 
 ### Active
-
-- [ ] Hybrid vacancy classification: rule-based prefilter + Gemini extraction for ambiguous messages
-- [ ] Structured vacancy normalization: title, company, seniority, work format, location, salary, skills, contact
-- [ ] Cross-channel deduplication by fingerprint (company + title + first 300 chars + contact)
 - [ ] User registration and onboarding via Telegram bot (aiogram 3.x)
 - [ ] User filter profiles: include/exclude keywords, skills, location, remote/hybrid/office, seniority, salary floor
 - [ ] Multiple saved subscriptions per user with pause/resume
@@ -30,8 +37,7 @@ Users receive only the vacancies that match their personal filters — no noise,
 - [ ] Instant delivery mode: alert on new match
 - [ ] Digest delivery mode: aggregated by schedule (1–4x/day)
 - [ ] Delivery deduplication via deliveries table (no double-sending)
-- [ ] Admin-only channel source management
-- [ ] Background jobs: channel polling, classification, matching, digest dispatch
+- [ ] Background jobs: classification, matching, digest dispatch
 - [ ] FastAPI REST API (backend only, no frontend in v1)
 
 ### Out of Scope
@@ -75,4 +81,4 @@ Users receive only the vacancies that match their personal filters — no noise,
 | fingerprint deduplication | Prevent same vacancy appearing twice from different channels | — Pending |
 
 ---
-*Last updated: 2026-04-27 after initialization*
+*Last updated: 2026-04-30 after Phase 02 (classification-pipeline) complete*

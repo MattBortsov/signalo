@@ -3,13 +3,13 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: unknown
-stopped_at: Completed 02-classification-pipeline 02-01-PLAN.md
-last_updated: "2026-04-29T19:27:19.177Z"
+stopped_at: Completed 02-classification-pipeline 02-04-PLAN.md
+last_updated: "2026-04-29T20:08:00Z"
 progress:
   total_phases: 7
   completed_phases: 2
   total_plans: 11
-  completed_plans: 8
+  completed_plans: 11
 ---
 
 # Project State
@@ -23,8 +23,8 @@ See: .planning/PROJECT.md (updated 2026-04-27)
 
 ## Current Position
 
-Phase: 02 (classification-pipeline) — EXECUTING
-Plan: 2 of 4
+Phase: 02 (classification-pipeline) — COMPLETE
+Plan: 4 of 4
 
 ## Performance Metrics
 
@@ -53,6 +53,7 @@ Plan: 2 of 4
 | Phase 01-schema-and-ingestion P03 | 4 | 2 tasks | 5 files |
 | Phase 01 P04 | 7 | 2 tasks | 8 files |
 | Phase 02-classification-pipeline P01 | 12 | 3 tasks | 6 files |
+| Phase 02-classification-pipeline P02 | 6 | 2 tasks | 3 files |
 
 ## Accumulated Context
 
@@ -91,6 +92,10 @@ Recent decisions affecting current work:
 - [Phase 01]: asyncio_default_fixture_loop_scope (not asyncio_default_test_loop_scope) is correct for pytest-asyncio 0.24.0; wrong key was silently ignored causing cross-test loop errors
 - [Phase 02-classification-pipeline]: Alembic VARCHAR(32) version_num column too short for descriptive revision IDs; patched env.py version_table_impl to use VARCHAR(64)
 - [Phase 02-classification-pipeline]: SAEnum create_type=False on ORM models prevents duplicate PG type creation; migration handles explicit type creation with checkfirst=True
+- [Phase 02-classification-pipeline]: JOB_KEYWORDS and JOB_REGEXES exported as module-level tuples for test access and future calibration
+- [Phase 02-classification-pipeline]: classify_message never raises — all exception paths wrapped in ClassificationJobResult.error so batch loop always continues
+- [Phase 02-classification-pipeline]: IntegrityError on vacancy insert treated as race: rollback + re-fetch fingerprint = duplicate_skipped (not error)
+- [Phase 02-classification-pipeline]: start_classification_task returns None when GEMINI_API_KEY empty — logs classifier.disabled instead of spinning with errors
 
 ### Pending Todos
 
@@ -104,6 +109,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-04-29T19:27:19.173Z
-Stopped at: Completed 02-classification-pipeline 02-01-PLAN.md
+Last session: 2026-04-29T19:29:48.651Z
+Stopped at: Completed 02-classification-pipeline 02-02-PLAN.md
 Resume file: None

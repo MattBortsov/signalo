@@ -14,7 +14,7 @@ Decimal phases appear between their surrounding integers in numeric order.
 
 - [x] **Phase 0: Foundations** - Env contract, Docker Compose profiles with healthchecks, structured logging baseline, error reporting, admin bootstrap, test DB profile
 - [x] **Phase 1: Schema & Ingestion** - PostgreSQL schema, Alembic migrations, Telethon poller wired end-to-end with per-job observability (completed 2026-04-29)
-- [ ] **Phase 2: Classification Pipeline** - Rule-based prefilter + Gemini extraction produces normalized vacancy records
+- [x] **Phase 2: Classification Pipeline** - Rule-based prefilter + Gemini extraction produces normalized vacancy records (completed 2026-04-29)
 - [ ] **Phase 3: Subscriptions & Matching** - User registration, filter profiles, and matching engine writes to delivery_queue
 - [ ] **Phase 4: Bot UX & Delivery API** - aiogram bot onboards users, FSM wizard, instant delivery happy path, vacancy card format
 - [ ] **Phase 5: Dispatcher Reliability** - Rate limiting, 429 retry/backoff, digest delivery mode, delivery idempotency
@@ -88,10 +88,10 @@ Decimal phases appear between their surrounding integers in numeric order.
   - Gemini extraction with field validator
 **Plans**: 4 plans
 Plans:
-- [ ] 02-01-PLAN.md — Schema foundation: Vacancy model, classification_status enum, migration 0003, google-genai + xxhash deps, Phase 2 settings
-- [ ] 02-02-PLAN.md — Rule-based prefilter (CLS-01): keyword + regex gate, multilingual, ≥75% rejection target
-- [ ] 02-03-PLAN.md — Gemini structured extraction (CLS-02..CLS-04) + xxhash fingerprint (VAC-02)
-- [ ] 02-04-PLAN.md — Classification job + scheduler loop + lifespan wiring + vacancies admin API
+- [x] 02-01-PLAN.md — Schema foundation: Vacancy model, classification_status enum, migration 0003, google-genai + xxhash deps, Phase 2 settings
+- [x] 02-02-PLAN.md — Rule-based prefilter (CLS-01): keyword + regex gate, multilingual, ≥75% rejection target
+- [x] 02-03-PLAN.md — Gemini structured extraction (CLS-02..CLS-04) + xxhash fingerprint (VAC-02)
+- [x] 02-04-PLAN.md — Classification job + scheduler loop + lifespan wiring + vacancies admin API
 
 ### Phase 3: Subscriptions & Matching
 **Goal**: Users exist in the system with saved filter profiles, and new vacancies are matched against those profiles to produce delivery_queue entries
@@ -182,7 +182,7 @@ Phases execute in numeric order: 0 → 1 → 2 → 3 → 4 → 5 → 6
 |-------|----------------|--------|-----------|
 | 0. Foundations | 3/3 | Complete | 2026-04-27 |
 | 1. Schema & Ingestion | 4/4 | Complete   | 2026-04-29 |
-| 2. Classification Pipeline | 0/4 | Planned | - |
+| 2. Classification Pipeline | 2/4 | In Progress|  |
 | 3. Subscriptions & Matching | 0/TBD | Not started | - |
 | 4. Bot UX & Delivery API | 0/TBD | Not started | - |
 | 5. Dispatcher Reliability | 0/TBD | Not started | - |

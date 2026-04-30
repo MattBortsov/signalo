@@ -63,7 +63,7 @@ def test_migration_0004_tables_exist():
 
 
 def test_subscriptions_unique_constraint():
-    """subscriptions has unique constraint on (user_id) named uq_subscriptions_user_id."""
+    """subscriptions has unique constraint for profile uniqueness per user."""
     from sqlalchemy.ext.asyncio import create_async_engine
     from sqlalchemy import inspect as sa_inspect
 
@@ -78,7 +78,10 @@ def test_subscriptions_unique_constraint():
 
     uqs = asyncio.run(_get_uqs())
     names = {u["name"] for u in uqs}
-    assert "uq_subscriptions_user_id" in names, f"Expected uq_subscriptions_user_id, got: {names}"
+    assert (
+        "uq_subscriptions_user_id" in names
+        or "uq_subscriptions_user_profile_name" in names
+    ), f"Expected subscription unique constraint, got: {names}"
 
 
 def test_delivery_log_unique_constraint():

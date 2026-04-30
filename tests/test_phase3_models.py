@@ -49,9 +49,9 @@ def test_subscription_unique_constraint_per_user():
     table_args = Subscription.__table_args__
     uq = None
     for arg in table_args:
-        if isinstance(arg, UniqueConstraint) and arg.name == "uq_subscriptions_user_id":
+        if isinstance(arg, UniqueConstraint) and arg.name == "uq_subscriptions_user_profile_name":
             uq = arg
             break
-    assert uq is not None, "UniqueConstraint uq_subscriptions_user_id not found on Subscription"
+    assert uq is not None, "UniqueConstraint uq_subscriptions_user_profile_name not found on Subscription"
     col_names = {c.name for c in uq.columns}
-    assert col_names == {"user_id"}
+    assert col_names == {"user_id", "profile_name"}

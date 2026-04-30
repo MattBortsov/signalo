@@ -96,6 +96,9 @@ app.add_middleware(CorrelationIDMiddleware)
 from backend.routers import sources as sources_router_mod  # noqa: E402
 app.include_router(sources_router_mod.router)
 
+from backend.routers import vacancies as vacancies_router_mod  # noqa: E402
+app.include_router(vacancies_router_mod.router)
+
 
 async def notify_operator(message: str) -> None:
     if not (settings.operator_chat_id and settings.telegram_bot_token):

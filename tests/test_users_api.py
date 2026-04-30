@@ -6,6 +6,10 @@ import os
 import socket
 
 import pytest
+from sqlalchemy import delete, select
+
+from shared.database import async_session_factory
+from shared.models import DeliveryLog, DeliveryQueue, Subscription, User
 
 
 # ---------------------------------------------------------------------------
@@ -42,6 +46,27 @@ async def _ensure_schema():
     cfg = Config("backend/alembic.ini")
     cfg.set_main_option("script_location", "backend/alembic")
     await asyncio.to_thread(command.upgrade, cfg, "head")
+
+
+@pytest.fixture(autouse=True)
+async def _cleanup_users_range():
+    if not _testdb_reachable():
+        return
+    user_ids_subquery = (
+        select(User.id)
+        .where(User.telegram_user_id >= 100000)
+        .where(User.telegram_user_id < 101000)
+    )
+    async with async_session_factory() as db:
+        await db.execute(delete(DeliveryLog).where(DeliveryLog.user_id.in_(user_ids_subquery)))
+        await db.execute(delete(DeliveryQueue).where(DeliveryQueue.user_id.in_(user_ids_subquery)))
+        await db.execute(delete(Subscription).where(Subscription.user_id.in_(user_ids_subquery)))
+        await db.execute(
+            delete(User)
+            .where(User.telegram_user_id >= 100000)
+            .where(User.telegram_user_id < 101000)
+        )
+        await db.commit()
 
 
 # ---------------------------------------------------------------------------

@@ -74,15 +74,19 @@ async def lifespan(app: FastAPI):
     # backend.main importable for tests that don't have Telethon configured.
     from backend.ingestion.scheduler import start_polling_task  # noqa: PLC0415
     polling_task = await start_polling_task(app)
+    # Start classification task (Phase 2)
+    from backend.classification.scheduler import start_classification_task  # noqa: PLC0415
+    classification_task = await start_classification_task(app)
     try:
         yield
     finally:
-        if polling_task is not None:
-            polling_task.cancel()
-            try:
-                await polling_task
-            except asyncio.CancelledError:
-                pass
+        for task in (polling_task, classification_task):
+            if task is not None:
+                task.cancel()
+                try:
+                    await task
+                except asyncio.CancelledError:
+                    pass
         log.info("backend.shutdown")
 
 

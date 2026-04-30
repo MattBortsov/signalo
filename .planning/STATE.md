@@ -3,13 +3,13 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: unknown
-stopped_at: Completed 02-classification-pipeline 02-02-PLAN.md
-last_updated: "2026-04-30T08:52:22.104Z"
+stopped_at: Completed 03-01-PLAN.md
+last_updated: "2026-04-30T10:55:32.395Z"
 progress:
   total_phases: 7
   completed_phases: 3
-  total_plans: 11
-  completed_plans: 11
+  total_plans: 14
+  completed_plans: 12
 ---
 
 # Project State
@@ -19,12 +19,12 @@ progress:
 See: .planning/PROJECT.md (updated 2026-04-27)
 
 **Core value:** Users receive only the vacancies that match their personal filters — no noise, no duplicates, never the same posting twice.
-**Current focus:** Phase 02 — classification-pipeline
+**Current focus:** Phase 03 — subscriptions-matching
 
 ## Current Position
 
-Phase: 02 (classification-pipeline) — COMPLETE
-Plan: 4 of 4
+Phase: 03 (subscriptions-matching) — EXECUTING
+Plan: 2 of 3
 
 ## Performance Metrics
 
@@ -54,6 +54,7 @@ Plan: 4 of 4
 | Phase 01 P04 | 7 | 2 tasks | 8 files |
 | Phase 02-classification-pipeline P01 | 12 | 3 tasks | 6 files |
 | Phase 02-classification-pipeline P02 | 6 | 2 tasks | 3 files |
+| Phase 03 P01 | 8 | 3 tasks | 5 files |
 
 ## Accumulated Context
 
@@ -96,6 +97,8 @@ Recent decisions affecting current work:
 - [Phase 02-classification-pipeline]: classify_message never raises — all exception paths wrapped in ClassificationJobResult.error so batch loop always continues
 - [Phase 02-classification-pipeline]: IntegrityError on vacancy insert treated as race: rollback + re-fetch fingerprint = duplicate_skipped (not error)
 - [Phase 02-classification-pipeline]: start_classification_task returns None when GEMINI_API_KEY empty — logs classifier.disabled instead of spinning with errors
+- [Phase 03]: ARRAY(Text) columns on Subscription for multi-value filter fields (include_keywords, exclude_keywords, skills, locations, work_formats, seniority_levels)
+- [Phase 03]: uq_subscriptions_user_id enforces one-subscription-per-user; uq_delivery_log_user_vacancy prevents duplicate deliveries at DB level
 
 ### Pending Todos
 
@@ -109,6 +112,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-04-29T19:29:48.651Z
-Stopped at: Completed 02-classification-pipeline 02-02-PLAN.md
+Last session: 2026-04-30T10:55:32.392Z
+Stopped at: Completed 03-01-PLAN.md
 Resume file: None

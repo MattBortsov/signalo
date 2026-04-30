@@ -21,36 +21,36 @@
 
 ### Classification
 
-- [ ] **CLS-01**: System applies rule-based prefilter to each raw message, classifying as VACANCY / NOT_VACANCY / AMBIGUOUS
+- [x] **CLS-01**: System applies rule-based prefilter to each raw message, classifying as VACANCY / NOT_VACANCY / AMBIGUOUS
 - [ ] **CLS-02**: System sends only AMBIGUOUS messages to Gemini 2.5 Flash Lite for structured extraction
 - [ ] **CLS-03**: Gemini extraction produces: title, company, seniority, work_format, location, salary_min, salary_max, currency, skills (list), contact, apply_url, confidence_score
-- [ ] **CLS-04**: System stores partial results when extraction confidence is low (nullable fields allowed)
+- [x] **CLS-04**: System stores partial results when extraction confidence is low (nullable fields allowed)
 
 ### Vacancies
 
-- [ ] **VAC-01**: System stores normalized vacancies with status: new / active / archived / rejected
-- [ ] **VAC-02**: System deduplicates vacancies cross-channel via xxhash fingerprint on normalize(company + title + text[:300] + contact)
-- [ ] **VAC-03**: Same posting from multiple channels is stored as one vacancy (fingerprint collision = update source reference, not new record)
+- [x] **VAC-01**: System stores normalized vacancies with status: new / active / archived / rejected
+- [x] **VAC-02**: System deduplicates vacancies cross-channel via xxhash fingerprint on normalize(company + title + text[:300] + contact)
+- [x] **VAC-03**: Same posting from multiple channels is stored as one vacancy (fingerprint collision = update source reference, not new record)
 
 ### Users
 
-- [ ] **USR-01**: User can start the bot with /start and be registered by their Telegram user_id
-- [ ] **USR-02**: User profile stores: telegram_user_id, username, language, timezone, notifications_enabled, delivery_mode (instant/digest)
-- [ ] **USR-03**: User can delete their account and all associated data via /delete_me
+- [x] **USR-01**: User can start the bot with /start and be registered by their Telegram user_id
+- [x] **USR-02**: User profile stores: telegram_user_id, username, language, timezone, notifications_enabled, delivery_mode (instant/digest)
+- [x] **USR-03**: User can delete their account and all associated data via /delete_me
 
 ### Subscriptions
 
-- [ ] **SUB-01**: User can create exactly one subscription with a personal filter profile
-- [ ] **SUB-02**: Subscription filter includes: include_keywords (list), exclude_keywords (list), skills (list), locations (list), work_formats (multi-select: remote/hybrid/office), seniority_levels (multi-select), salary_min (optional, per-currency: USD or RUB), salary_currency
+- [x] **SUB-01**: User can create exactly one subscription with a personal filter profile
+- [x] **SUB-02**: Subscription filter includes: include_keywords (list), exclude_keywords (list), skills (list), locations (list), work_formats (multi-select: remote/hybrid/office), seniority_levels (multi-select), salary_min (optional, per-currency: USD or RUB), salary_currency
 - [ ] **SUB-03**: User can view and edit their subscription via /settings (FSM wizard with pre-populated current values)
-- [ ] **SUB-04**: User can pause subscription via /pause and resume via /resume without losing filter data
+- [x] **SUB-04**: User can pause subscription via /pause and resume via /resume without losing filter data
 
 ### Matching
 
 - [ ] **MAT-01**: System matches new vacancies against active subscriptions using hard-filter SQL logic
 - [ ] **MAT-02**: Hard filters applied in order: exclude_keywords, work_format, seniority, salary_min (if vacancy salary is specified and in matching currency)
 - [ ] **MAT-03**: Passing vacancies are written to delivery_queue with match metadata (which criteria fired)
-- [ ] **MAT-04**: System never re-sends a vacancy already in delivery_log for a given user (user_id + vacancy_id unique constraint)
+- [x] **MAT-04**: System never re-sends a vacancy already in delivery_log for a given user (user_id + vacancy_id unique constraint)
 
 ### Delivery
 
@@ -133,24 +133,24 @@
 | ING-02 | Phase 1: Schema & Ingestion | Complete |
 | ING-03 | Phase 1: Schema & Ingestion | Complete |
 | ING-04 | Phase 1: Schema & Ingestion | Complete |
-| CLS-01 | Phase 2: Classification Pipeline | Pending |
+| CLS-01 | Phase 2: Classification Pipeline | Complete |
 | CLS-02 | Phase 2: Classification Pipeline | Pending |
 | CLS-03 | Phase 2: Classification Pipeline | Pending |
-| CLS-04 | Phase 2: Classification Pipeline | Pending |
-| VAC-01 | Phase 2: Classification Pipeline | Pending |
-| VAC-02 | Phase 2: Classification Pipeline | Pending |
-| VAC-03 | Phase 2: Classification Pipeline | Pending |
-| USR-01 | Phase 3: Subscriptions & Matching | Pending |
-| USR-02 | Phase 3: Subscriptions & Matching | Pending |
-| USR-03 | Phase 3: Subscriptions & Matching | Pending |
-| SUB-01 | Phase 3: Subscriptions & Matching | Pending |
-| SUB-02 | Phase 3: Subscriptions & Matching | Pending |
+| CLS-04 | Phase 2: Classification Pipeline | Complete |
+| VAC-01 | Phase 2: Classification Pipeline | Complete |
+| VAC-02 | Phase 2: Classification Pipeline | Complete |
+| VAC-03 | Phase 2: Classification Pipeline | Complete |
+| USR-01 | Phase 3: Subscriptions & Matching | Complete |
+| USR-02 | Phase 3: Subscriptions & Matching | Complete |
+| USR-03 | Phase 3: Subscriptions & Matching | Complete |
+| SUB-01 | Phase 3: Subscriptions & Matching | Complete |
+| SUB-02 | Phase 3: Subscriptions & Matching | Complete |
 | SUB-03 | Phase 3: Subscriptions & Matching | Pending |
-| SUB-04 | Phase 3: Subscriptions & Matching | Pending |
+| SUB-04 | Phase 3: Subscriptions & Matching | Complete |
 | MAT-01 | Phase 3: Subscriptions & Matching | Pending |
 | MAT-02 | Phase 3: Subscriptions & Matching | Pending |
 | MAT-03 | Phase 3: Subscriptions & Matching | Pending |
-| MAT-04 | Phase 3: Subscriptions & Matching | Pending |
+| MAT-04 | Phase 3: Subscriptions & Matching | Complete |
 | BOT-01 | Phase 4: Bot UX & Delivery API | Pending |
 | BOT-02 | Phase 4: Bot UX & Delivery API | Pending |
 | BOT-03 | Phase 4: Bot UX & Delivery API | Pending |

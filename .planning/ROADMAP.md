@@ -112,7 +112,11 @@ Plans:
   - User and subscription models with migrations
   - Matching service with hard-filter SQL logic
   - delivery_queue write path
-**Plans**: TBD
+**Plans**: 3 plans
+Plans:
+- [ ] 03-01-PLAN.md — Schema foundation: User, Subscription, DeliveryQueue, DeliveryLog models + migration 0004 + matching loop config
+- [ ] 03-02-PLAN.md — REST API: POST/DELETE /api/users + POST/GET/PATCH /api/users/{tg_id}/subscription (USR-01..03, SUB-01..04)
+- [ ] 03-03-PLAN.md — Matching engine: hard-filter library + match_vacancies() job + asyncio loop wired into FastAPI lifespan (MAT-01..04)
 
 ### Phase 4: Bot UX & Delivery API
 **Goal**: Users can configure their filters through the Telegram bot and receive a vacancy card within ~30 seconds of a match entering delivery_queue (instant mode happy path)
@@ -183,7 +187,7 @@ Phases execute in numeric order: 0 → 1 → 2 → 3 → 4 → 5 → 6
 | 0. Foundations | 3/3 | Complete | 2026-04-27 |
 | 1. Schema & Ingestion | 4/4 | Complete   | 2026-04-29 |
 | 2. Classification Pipeline | 2/4 | In Progress|  |
-| 3. Subscriptions & Matching | 0/TBD | Not started | - |
+| 3. Subscriptions & Matching | 1/3 | In Progress|  |
 | 4. Bot UX & Delivery API | 0/TBD | Not started | - |
 | 5. Dispatcher Reliability | 0/TBD | Not started | - |
 | 6. Scheduler & Hardening | 0/TBD | Not started | - |

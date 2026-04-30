@@ -48,6 +48,11 @@ class Settings(BaseSettings):
     confidence_reject_threshold: float = 0.5  # below this → status=rejected, fields stored nullable (CLS-04)
     gemini_request_timeout_sec: int = 30
 
+    # Matching loop (Phase 3)
+    matching_loop_interval_sec: int = 300
+    matching_loop_jitter_sec: int = 15
+    matching_batch_size: int = 100
+
     # Service identifier (set per-process: "backend" or "bot")
     service_name: str = "backend"
 

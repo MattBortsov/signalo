@@ -77,10 +77,13 @@ async def lifespan(app: FastAPI):
     # Start classification task (Phase 2)
     from backend.classification.scheduler import start_classification_task  # noqa: PLC0415
     classification_task = await start_classification_task(app)
+    # Start matching task (Phase 3)
+    from backend.matching.scheduler import start_matching_task  # noqa: PLC0415
+    matching_task = await start_matching_task(app)
     try:
         yield
     finally:
-        for task in (polling_task, classification_task):
+        for task in (polling_task, classification_task, matching_task):
             if task is not None:
                 task.cancel()
                 try:

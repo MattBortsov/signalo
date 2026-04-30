@@ -5,13 +5,19 @@ import traceback
 import httpx
 import structlog
 from aiogram import Bot, Dispatcher
+from aiogram import Router
+from aiogram.filters import Command
+from aiogram.types import Message
 from aiogram.client.default import DefaultBotProperties
 from aiogram.enums import ParseMode
 from aiogram.fsm.storage.redis import RedisStorage
 from redis.asyncio import Redis
+from sqlalchemy import select
 
 from shared.config import get_settings
+from shared.database import async_session_factory
 from shared.logging_config import configure_logging
+from shared.models import Subscription, User
 from bot.middleware import CorrelationIDMiddleware
 
 settings = get_settings()
@@ -44,6 +50,83 @@ async def build_dispatcher() -> tuple[Bot, Dispatcher]:
     )
     dp = Dispatcher(storage=storage)
     dp.update.outer_middleware(CorrelationIDMiddleware())
+    user_router = Router()
+
+    @user_router.message(Command("start"))
+    async def cmd_start(message: Message):
+        if message.from_user is None:
+            return
+        tg_id = message.from_user.id
+        async with async_session_factory() as db:
+            existing = await db.execute(select(User).where(User.telegram_user_id == tg_id))
+            user = existing.scalar_one_or_none()
+            if user is None:
+                user = User(
+                    telegram_user_id=tg_id,
+                    username=message.from_user.username,
+                    language=message.from_user.language_code or "en",
+                )
+                db.add(user)
+            else:
+                user.username = message.from_user.username
+                if message.from_user.language_code:
+                    user.language = message.from_user.language_code
+            await db.commit()
+        await message.answer("Профиль создан. Используйте /settings для настройки фильтров.")
+
+    @user_router.message(Command("settings"))
+    async def cmd_settings(message: Message):
+        if message.from_user is None:
+            return
+        async with async_session_factory() as db:
+            existing = await db.execute(select(User).where(User.telegram_user_id == message.from_user.id))
+            user = existing.scalar_one_or_none()
+            if user is None:
+                await message.answer("Сначала отправьте /start.")
+                return
+            subs = await db.execute(select(Subscription).where(Subscription.user_id == user.id))
+            count = len(subs.scalars().all())
+        await message.answer(f"Активных профилей подписки: {count}.")
+
+    @user_router.message(Command("pause"))
+    async def cmd_pause(message: Message):
+        if message.from_user is None:
+            return
+        async with async_session_factory() as db:
+            existing = await db.execute(select(User).where(User.telegram_user_id == message.from_user.id))
+            user = existing.scalar_one_or_none()
+            if user is None:
+                await message.answer("Сначала отправьте /start.")
+                return
+            rows = await db.execute(select(Subscription).where(Subscription.user_id == user.id))
+            updated = 0
+            for sub in rows.scalars().all():
+                if sub.is_active:
+                    sub.is_active = False
+                    updated += 1
+            await db.commit()
+        await message.answer(f"Подписки поставлены на паузу: {updated}.")
+
+    @user_router.message(Command("resume"))
+    async def cmd_resume(message: Message):
+        if message.from_user is None:
+            return
+        async with async_session_factory() as db:
+            existing = await db.execute(select(User).where(User.telegram_user_id == message.from_user.id))
+            user = existing.scalar_one_or_none()
+            if user is None:
+                await message.answer("Сначала отправьте /start.")
+                return
+            rows = await db.execute(select(Subscription).where(Subscription.user_id == user.id))
+            updated = 0
+            for sub in rows.scalars().all():
+                if not sub.is_active:
+                    sub.is_active = True
+                    updated += 1
+            await db.commit()
+        await message.answer(f"Подписки снова активны: {updated}.")
+
+    dp.include_router(user_router)
 
     @dp.errors()
     async def on_error(event):

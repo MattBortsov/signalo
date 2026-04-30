@@ -26,6 +26,7 @@ class VacancyOut(BaseModel):
     contact: str | None
     apply_url: str | None
     confidence_score: float | None
+    opportunity_category: str
     raw_text: str
     extracted_at: datetime
     created_at: datetime

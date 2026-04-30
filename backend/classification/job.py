@@ -27,6 +27,7 @@ from backend.classification.prefilter import PrefilterResult, classify_text
 from shared.config import get_settings
 from shared.models import (
     ClassificationStatus,
+    OpportunityCategory,
     RawMessage,
     Vacancy,
     VacancyStatus,
@@ -56,6 +57,33 @@ async def _find_vacancy_by_fingerprint(db: AsyncSession, fp: str) -> Vacancy | N
     return res.scalar_one_or_none()
 
 
+def _detect_opportunity_category(text: str | None) -> str:
+    normalized = (text or "").lower()
+    blogger_tokens = (
+        "blogger",
+        "influencer",
+        "инфлюенсер",
+        "блогер",
+        "reels",
+        "tiktok",
+        "instagram",
+        "youtube",
+        "ugc",
+    )
+    freelancer_tokens = (
+        "freelance",
+        "part-time",
+        "contract",
+        "проектная",
+        "подработка",
+    )
+    if any(token in normalized for token in blogger_tokens):
+        return OpportunityCategory.blogger_opportunities.value
+    if any(token in normalized for token in freelancer_tokens):
+        return OpportunityCategory.freelancer.value
+    return OpportunityCategory.job.value
+
+
 def _build_vacancy_row(
     rm: RawMessage,
     extraction: VacancyExtraction,
@@ -79,6 +107,7 @@ def _build_vacancy_row(
         contact=extraction.contact,
         apply_url=extraction.apply_url,
         confidence_score=extraction.confidence_score,
+        opportunity_category=_detect_opportunity_category(rm.text),
         raw_text=rm.text or "",
     )
 

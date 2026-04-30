@@ -14,7 +14,7 @@ from shared.database import Base
 
 __all__ = [
     "Base", "SourceChannel", "Source", "RawMessage", "ClassificationStatus", "VacancyStatus", "Vacancy",
-    "User", "Subscription", "DeliveryQueue", "DeliveryLog",
+    "OpportunityCategory", "User", "Subscription", "DeliveryQueue", "DeliveryLog", "PreferenceSignal",
 ]
 
 
@@ -29,6 +29,12 @@ class VacancyStatus(str, enum.Enum):
     active = "active"
     archived = "archived"
     rejected = "rejected"
+
+
+class OpportunityCategory(str, enum.Enum):
+    job = "job"
+    freelancer = "freelancer"
+    blogger_opportunities = "blogger_opportunities"
 
 
 class SourceChannel(Base):
@@ -130,6 +136,9 @@ class Vacancy(Base):
     contact: Mapped[str | None] = mapped_column(String(255), nullable=True)
     apply_url: Mapped[str | None] = mapped_column(Text, nullable=True)
     confidence_score: Mapped[float | None] = mapped_column(Float, nullable=True)
+    opportunity_category: Mapped[str] = mapped_column(
+        String(64), nullable=False, server_default=OpportunityCategory.job.value, index=True
+    )
     raw_text: Mapped[str] = mapped_column(Text, nullable=False)
     extracted_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), nullable=False
@@ -160,11 +169,13 @@ class User(Base):
 class Subscription(Base):
     __tablename__ = "subscriptions"
     __table_args__ = (
-        UniqueConstraint("user_id", name="uq_subscriptions_user_id"),
+        UniqueConstraint("user_id", "profile_name", name="uq_subscriptions_user_profile_name"),
     )
     id: Mapped[int] = mapped_column(primary_key=True)
     user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
     is_active: Mapped[bool] = mapped_column(Boolean, nullable=False, server_default=sa_true())
+    profile_name: Mapped[str] = mapped_column(String(128), nullable=False, server_default="default")
+    categories: Mapped[list[str]] = mapped_column(ARRAY(Text), nullable=False, server_default="{}")
     include_keywords: Mapped[list[str]] = mapped_column(ARRAY(Text), nullable=False, server_default="{}")
     exclude_keywords: Mapped[list[str]] = mapped_column(ARRAY(Text), nullable=False, server_default="{}")
     skills: Mapped[list[str]] = mapped_column(ARRAY(Text), nullable=False, server_default="{}")
@@ -179,6 +190,9 @@ class Subscription(Base):
 
 class DeliveryQueue(Base):
     __tablename__ = "delivery_queue"
+    __table_args__ = (
+        UniqueConstraint("user_id", "vacancy_id", name="uq_delivery_queue_user_vacancy"),
+    )
     id: Mapped[int] = mapped_column(primary_key=True)
     user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
     vacancy_id: Mapped[int] = mapped_column(ForeignKey("vacancies.id", ondelete="CASCADE"), nullable=False, index=True)
@@ -196,3 +210,14 @@ class DeliveryLog(Base):
     user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
     vacancy_id: Mapped[int] = mapped_column(ForeignKey("vacancies.id", ondelete="CASCADE"), nullable=False, index=True)
     delivered_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+
+
+class PreferenceSignal(Base):
+    __tablename__ = "preference_signals"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
+    vacancy_id: Mapped[int] = mapped_column(ForeignKey("vacancies.id", ondelete="CASCADE"), nullable=False, index=True)
+    signal_type: Mapped[str] = mapped_column(String(32), nullable=False, server_default="click")
+    signal_meta: Mapped[dict] = mapped_column(JSONB, nullable=False, server_default="{}")
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), nullable=False)

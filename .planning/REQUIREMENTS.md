@@ -54,18 +54,18 @@
 
 ### Delivery
 
-- [ ] **DEL-01**: Instant delivery mode: dispatcher sends vacancy from delivery_queue within ~30 seconds of match
+- [x] **DEL-01**: Instant delivery mode: dispatcher sends vacancy from delivery_queue within ~30 seconds of match
 - [ ] **DEL-02**: Digest delivery mode: APScheduler sends batched matches 1–4x per day per user schedule
 - [ ] **DEL-03**: Delivery is rate-limited to ≤25 messages/second via token-bucket throttle
 - [ ] **DEL-04**: On Telegram 429 error, dispatcher pauses queue and retries after retry_after interval without dropping messages
-- [ ] **DEL-05**: Vacancy card format: title, company, work_format, seniority, salary (or "not specified"), skills, source channel link, "Matched: {criteria list}" explanation line
+- [x] **DEL-05**: Vacancy card format: title, company, work_format, seniority, salary (or "not specified"), skills, source channel link, "Matched: {criteria list}" explanation line
 
 ### Bot UX
 
-- [ ] **BOT-01**: Bot supports commands: /start, /settings, /pause, /resume, /digest, /stop, /help
-- [ ] **BOT-02**: Filter setup uses aiogram 3.x FSM with inline keyboards for multi-select fields (seniority, work_format) and free-text for keywords/skills/location
-- [ ] **BOT-03**: FSM state persists across bot restarts using RedisStorage
-- [ ] **BOT-04**: Global /cancel exits any FSM state without leaving user stuck
+- [x] **BOT-01**: Bot supports commands: /start, /settings, /pause, /resume, /digest, /stop, /help
+- [x] **BOT-02**: Filter setup uses aiogram 3.x FSM with inline keyboards for multi-select fields (seniority, work_format) and free-text for keywords/skills/location
+- [x] **BOT-03**: FSM state persists across bot restarts using RedisStorage
+- [x] **BOT-04**: Global /cancel exits any FSM state without leaving user stuck
 
 ### Background Jobs
 
@@ -151,12 +151,12 @@
 | MAT-02 | Phase 3: Subscriptions & Matching | Pending |
 | MAT-03 | Phase 3: Subscriptions & Matching | Pending |
 | MAT-04 | Phase 3: Subscriptions & Matching | Complete |
-| BOT-01 | Phase 4: Bot UX & Delivery API | Pending |
-| BOT-02 | Phase 4: Bot UX & Delivery API | Pending |
-| BOT-03 | Phase 4: Bot UX & Delivery API | Pending |
-| BOT-04 | Phase 4: Bot UX & Delivery API | Pending |
-| DEL-01 | Phase 4: Bot UX & Delivery API | Pending |
-| DEL-05 | Phase 4: Bot UX & Delivery API | Pending |
+| BOT-01 | Phase 4: Bot UX & Delivery API | Complete |
+| BOT-02 | Phase 4: Bot UX & Delivery API | Complete |
+| BOT-03 | Phase 4: Bot UX & Delivery API | Complete |
+| BOT-04 | Phase 4: Bot UX & Delivery API | Complete |
+| DEL-01 | Phase 4: Bot UX & Delivery API | Complete |
+| DEL-05 | Phase 4: Bot UX & Delivery API | Complete |
 | DEL-02 | Phase 5: Dispatcher Reliability | Pending |
 | DEL-03 | Phase 5: Dispatcher Reliability | Pending |
 | DEL-04 | Phase 5: Dispatcher Reliability | Pending |

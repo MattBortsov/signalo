@@ -136,7 +136,11 @@ Plans:
   - FSM wizard with RedisStorage
   - Instant delivery dispatcher (happy path, no rate limiting yet)
   - Vacancy card formatter
-**Plans**: TBD
+**Plans**: 3 plans
+Plans:
+- [ ] 04-01-PLAN.md — Wave 0: delivery loop config + DeliveryQueue/Vacancy/RawMessage relationships + test stubs
+- [ ] 04-02-PLAN.md — Bot FSM wizard + commands (/help, /stop, /digest, /cancel) + BOT-01..04 tests
+- [ ] 04-03-PLAN.md — Vacancy card formatter + run_delivery_loop + main() wiring (DEL-01, DEL-05)
 
 ### Phase 5: Dispatcher Reliability
 **Goal**: The delivery dispatcher handles load and Telegram API constraints correctly — rate limited, 429-resilient, digest-capable, and idempotent

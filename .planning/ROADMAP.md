@@ -200,7 +200,7 @@ Plans:
   3. All REQUIREMENTS.md checkboxes reflect actual implementation state (CLS-02, CLS-03, SUB-03, MAT-02, MAT-03, JOB-01–04 marked complete)
 **Plans**: 1 plan
 Plans:
-- [ ] 07-01-PLAN.md — Vacancy status transition (new→active) in matching job + test coverage + REQUIREMENTS.md cleanup
+- [x] 07-01-PLAN.md — Vacancy status transition (new→active) in matching job + test coverage + REQUIREMENTS.md cleanup
 
 ## Progress
 

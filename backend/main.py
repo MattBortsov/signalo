@@ -69,27 +69,12 @@ async def lifespan(app: FastAPI):
     log.info("alembic.upgrade.start")
     await asyncio.to_thread(command.upgrade, cfg, "head")
     log.info("alembic.upgrade.complete")
-    # 2. Start the Telethon polling task (Phase 1; no-op if credentials missing)
-    # Local import: avoids early Telethon import on cold startup and keeps
-    # backend.main importable for tests that don't have Telethon configured.
-    from backend.ingestion.scheduler import start_polling_task  # noqa: PLC0415
-    polling_task = await start_polling_task(app)
-    # Start classification task (Phase 2)
-    from backend.classification.scheduler import start_classification_task  # noqa: PLC0415
-    classification_task = await start_classification_task(app)
-    # Start matching task (Phase 3)
-    from backend.matching.scheduler import start_matching_task  # noqa: PLC0415
-    matching_task = await start_matching_task(app)
+    from backend.scheduler import start_backend_scheduler  # noqa: PLC0415
+    backend_scheduler = await start_backend_scheduler(app, operator_notifier=notify_operator)
     try:
         yield
     finally:
-        for task in (polling_task, classification_task, matching_task):
-            if task is not None:
-                task.cancel()
-                try:
-                    await task
-                except asyncio.CancelledError:
-                    pass
+        backend_scheduler.shutdown(wait=False)
         log.info("backend.shutdown")
 
 

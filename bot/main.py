@@ -4,6 +4,9 @@ import traceback
 
 import httpx
 import structlog
+from apscheduler.schedulers.asyncio import AsyncIOScheduler
+from apscheduler.triggers.cron import CronTrigger
+from apscheduler.triggers.interval import IntervalTrigger
 from aiogram import Bot, Dispatcher
 from aiogram import Router
 from aiogram.filters import Command, StateFilter
@@ -19,7 +22,13 @@ from shared.config import get_settings
 from shared.database import async_session_factory
 from shared.logging_config import configure_logging
 from shared.models import Subscription, User
-from bot.delivery.loop import run_delivery_loop
+from shared.scheduler import (
+    SchedulerMetrics,
+    add_health_summary_job,
+    attach_job_error_listener,
+    run_tracked_job,
+)
+from bot.delivery.loop import _run_digest_cycle, _run_one_cycle
 from bot.fsm.wizard import wizard_router
 from bot.middleware import CorrelationIDMiddleware
 
@@ -56,6 +65,49 @@ async def notify_operator(message: str) -> None:
             )
     except Exception as e:
         log.error("operator_notify_failed", error=str(e))
+
+
+def build_bot_scheduler(bot: Bot, operator_notifier=notify_operator) -> AsyncIOScheduler:
+    current_settings = get_settings()
+    metrics = SchedulerMetrics()
+    scheduler = AsyncIOScheduler(timezone="UTC")
+    attach_job_error_listener(
+        scheduler,
+        metrics=metrics,
+        operator_notifier=operator_notifier,
+        is_production=current_settings.is_production,
+        service_name="bot",
+    )
+    scheduler.add_job(
+        run_tracked_job,
+        trigger=IntervalTrigger(seconds=current_settings.delivery_loop_interval_sec),
+        id="bot.instant_delivery",
+        name="instant_delivery",
+        args=["instant_delivery", metrics, _run_one_cycle, bot],
+        max_instances=1,
+        coalesce=True,
+        replace_existing=True,
+    )
+    scheduler.add_job(
+        run_tracked_job,
+        trigger=CronTrigger(minute="*", timezone="UTC"),
+        id="bot.digest_delivery",
+        name="digest_delivery",
+        args=["digest_delivery", metrics, _run_digest_cycle, bot],
+        max_instances=1,
+        coalesce=True,
+        replace_existing=True,
+    )
+    add_health_summary_job(scheduler, metrics=metrics, service_name="bot")
+    scheduler._signalo_metrics = metrics
+    return scheduler
+
+
+def start_bot_scheduler(bot: Bot, operator_notifier=notify_operator) -> AsyncIOScheduler:
+    scheduler = build_bot_scheduler(bot, operator_notifier=operator_notifier)
+    scheduler.start()
+    log.info("bot.scheduler.start", job_count=len(scheduler.get_jobs()))
+    return scheduler
 
 
 async def build_dispatcher() -> tuple[Bot, Dispatcher]:
@@ -181,15 +233,11 @@ async def build_dispatcher() -> tuple[Bot, Dispatcher]:
 async def main() -> None:
     log.info("bot.startup", env=settings.env)
     bot, dp = await build_dispatcher()
-    delivery_task = asyncio.create_task(run_delivery_loop(bot), name="delivery_loop")
+    bot_scheduler = start_bot_scheduler(bot, operator_notifier=notify_operator)
     try:
         await dp.start_polling(bot)
     finally:
-        delivery_task.cancel()
-        try:
-            await delivery_task
-        except asyncio.CancelledError:
-            pass
+        bot_scheduler.shutdown(wait=False)
         await bot.session.close()
         log.info("bot.shutdown")
 

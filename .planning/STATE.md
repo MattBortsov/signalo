@@ -2,9 +2,9 @@
 gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
-status: unknown
-stopped_at: Completed 07-01-PLAN.md
-last_updated: "2026-05-01T13:06:07.898Z"
+status: active
+stopped_at: Full pytest suite clean after scheduler/restart/retry fixes
+last_updated: "2026-05-01T15:11:04.000Z"
 progress:
   total_phases: 8
   completed_phases: 8
@@ -23,7 +23,7 @@ See: .planning/PROJECT.md (updated 2026-04-27)
 
 ## Current Position
 
-Phase: 07 (matching-correctness) — EXECUTING
+Phase: 07 (matching-correctness) — COMPLETE
 Plan: 1 of 1
 
 ## Performance Metrics
@@ -103,6 +103,7 @@ Recent decisions affecting current work:
 - [Phase 03]: ARRAY(Text) columns on Subscription for multi-value filter fields (include_keywords, exclude_keywords, skills, locations, work_formats, seniority_levels)
 - [Phase 03]: uq_subscriptions_user_id enforces one-subscription-per-user; uq_delivery_log_user_vacancy prevents duplicate deliveries at DB level
 - [Phase 05]: Token-bucket uses _tokens/_last_refill refill (not sliding window) for sub-second precision; acquire() in _send_one not cycle loop
+- [Phase 06]: Backend and bot background jobs run through APScheduler MemoryJobStore; legacy loop wrappers remain for direct-call compatibility
 - [Phase 07]: vacancy.status flips new->active unconditionally after processing to bound the new pool
 - [Phase 07]: digest.py reduced to parse_digest_schedule only; live dispatch canonical in loop.py
 
@@ -118,6 +119,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-05-01T13:06:07.896Z
-Stopped at: Completed 07-01-PLAN.md
+Last session: 2026-05-01T15:11:04.000Z
+Stopped at: Full pytest suite clean — 220 passed
 Resume file: None

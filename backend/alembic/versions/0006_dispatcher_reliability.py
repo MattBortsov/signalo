@@ -1,7 +1,7 @@
 """dispatcher reliability: digest_schedule + retry_count columns
 
 Revision ID: 0006_dispatcher_reliability
-Revises: 0005_opp_cats_prefs
+Revises: 0005_opportunity_categories_preferences
 Create Date: 2026-04-30 23:20:00
 """
 
@@ -12,7 +12,7 @@ import sqlalchemy as sa
 
 
 revision: str = "0006_dispatcher_reliability"
-down_revision: Union[str, None] = "0005_opp_cats_prefs"
+down_revision: Union[str, None] = "0005_opportunity_categories_preferences"
 branch_labels: Union[str, Sequence[str], None] = None
 depends_on: Union[str, Sequence[str], None] = None
 

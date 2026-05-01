@@ -12,6 +12,7 @@ import random
 from datetime import datetime, timezone
 
 import structlog
+from apscheduler.triggers.interval import IntervalTrigger
 from fastapi import FastAPI
 from sqlalchemy import select
 
@@ -20,6 +21,7 @@ from backend.ingestion.telethon_client import build_telethon_client
 from shared.config import get_settings
 from shared.database import async_session_factory
 from shared.models import Source
+from shared.scheduler import SchedulerMetrics, run_tracked_job
 
 log = structlog.get_logger()
 
@@ -58,6 +60,39 @@ async def _run_one_cycle() -> None:
             await asyncio.sleep(INTER_SOURCE_DELAY_SEC)
 
 
+def add_polling_job(scheduler, metrics: SchedulerMetrics) -> bool:
+    """Register the polling cycle as an APScheduler job."""
+    settings = get_settings()
+    if (
+        not settings.telegram_session_string
+        or settings.telegram_api_id == 0
+        or not settings.telegram_api_hash
+    ):
+        log.warning(
+            "poller.disabled",
+            reason="telegram credentials missing",
+            has_session=bool(settings.telegram_session_string),
+            has_api_id=bool(settings.telegram_api_id),
+            has_api_hash=bool(settings.telegram_api_hash),
+        )
+        return False
+    scheduler.add_job(
+        run_tracked_job,
+        trigger=IntervalTrigger(
+            seconds=settings.poller_interval_sec,
+            jitter=settings.poller_jitter_sec,
+        ),
+        id="backend.poller",
+        name="poller",
+        args=["poller", metrics, _run_one_cycle],
+        max_instances=1,
+        coalesce=True,
+        replace_existing=True,
+    )
+    return True
+
+
+# Legacy compatibility wrapper; Phase 6 startup registers add_polling_job().
 async def run_polling_loop() -> None:
     """Top-level polling loop. Runs until cancelled.
 
@@ -87,6 +122,7 @@ async def run_polling_loop() -> None:
         raise
 
 
+# Legacy compatibility wrapper; Phase 6 startup registers add_polling_job().
 async def start_polling_task(app: FastAPI) -> asyncio.Task | None:
     """Start the polling loop as a background asyncio.Task.
 

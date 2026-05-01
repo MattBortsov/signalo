@@ -16,6 +16,9 @@ key_files:
     - backend/matching/job.py
     - tests/test_matching_job.py
     - bot/delivery/digest.py
+    - bot/delivery/formatter.py
+    - tests/test_card_formatter.py
+    - backend/alembic/versions/0006_dispatcher_reliability.py
     - .planning/REQUIREMENTS.md
 decisions:
   - "vacancy.status flips new->active unconditionally after processing (not only on match) — ensures unmatched vacancies don't accumulate in new pool forever"
@@ -24,7 +27,7 @@ metrics:
   duration_sec: 361
   completed_date: "2026-05-01"
   tasks_completed: 3
-  files_modified: 4
+  files_modified: 7
 ---
 
 # Phase 7 Plan 1: Matching Correctness & Dead-Code Cleanup Summary
@@ -76,11 +79,19 @@ Retained: module docstring, `from __future__ import annotations`, `from datetime
 - Traceability table: VAC-01 and MAT-01 changed from `Pending` to `Complete`
 - Added Phase 7 footer note
 
+### Post-completion verification fixes
+
+- Restored `format_digest_line` in `bot/delivery/formatter.py`; `bot/delivery/loop.py` depends on it for live digest dispatch.
+- Added focused formatter tests for compact digest line output and fallback values.
+- Fixed `0006_dispatcher_reliability.down_revision` from stale `0005_opp_cats_prefs` to actual `0005_opportunity_categories_preferences`, restoring Alembic revision traversal.
+
 ## Test Counts
 
 - Before: 7 matching tests, 6 digest tests, 10 delivery loop tests
 - After: 10 matching tests (+3 new), 6 digest tests (unchanged), 10 delivery loop tests
-- Full suite: 218 passed, 2 pre-existing failures (test_max_retries_marks_failed, test_pending_delivery_survives_scheduler_recreation_and_sends_once) — out of scope
+- Phase 7 targeted verification: `tests/test_matching_job.py tests/test_digest_loop.py` — 15 passed
+- Formatter verification: `tests/test_card_formatter.py` — 9 passed
+- Full suite after scheduler/restart/retry cleanup: 220 passed.
 
 ## Deviations from Plan
 

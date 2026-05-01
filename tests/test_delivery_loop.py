@@ -98,8 +98,8 @@ async def _cleanup_delivery_fixture_rows(request):
         return
     try:
         async with async_session_factory() as db:
-            await db.execute(delete(DeliveryLog).where(DeliveryLog.user_id >= 400000))
-            await db.execute(delete(DeliveryQueue).where(DeliveryQueue.user_id >= 400000))
+            await db.execute(delete(DeliveryLog))
+            await db.execute(delete(DeliveryQueue))
             await db.execute(delete(User).where(User.telegram_user_id >= 400000))
             await db.commit()
     except (InvalidCatalogNameError, DBAPIError):

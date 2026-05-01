@@ -194,7 +194,7 @@ async def _run_one_cycle(bot: Bot) -> None:
                     bot,
                     db,
                     item,
-                    max_retry_attempts=settings.delivery_retry_max_attempts,
+                    max_retry_attempts=settings.max_delivery_retries,
                     default_retry_after_sec=settings.delivery_retry_default_after_sec,
                 )
                 await db.commit()

@@ -6,6 +6,8 @@ MAX_CARD_LEN = 4096
 FOOTER_TEMPLATE = "\n\n🔗 Источник: t.me/{username}/{msg_id}\n✅ Совпало: {criteria}"
 EMPTY_CRITERIA_PLACEHOLDER = "—"
 TRUNCATION_MARKER = "…"
+SALARY_UNKNOWN = "зарплата не указана"
+DIGEST_LINE_TEMPLATE = "• {title} | {work_format} | {salary} | t.me/{username}/{msg_id}"
 
 
 def _coerce_criterion(item) -> str:
@@ -38,3 +40,19 @@ def format_vacancy_card(
     else:
         body = raw_text
     return body + footer
+
+
+def format_digest_line(vacancy, source_username: str, telegram_message_id: int) -> str:
+    title = vacancy.title or "Без названия"
+    work_format = vacancy.work_format or EMPTY_CRITERIA_PLACEHOLDER
+    if vacancy.salary_min is None:
+        salary = SALARY_UNKNOWN
+    else:
+        salary = f"{vacancy.salary_min} {vacancy.currency or ''}".strip()
+    return DIGEST_LINE_TEMPLATE.format(
+        title=title,
+        work_format=work_format,
+        salary=salary,
+        username=source_username,
+        msg_id=telegram_message_id,
+    )

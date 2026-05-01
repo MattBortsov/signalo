@@ -39,11 +39,11 @@ async def test_acquire_refills_over_time():
     assert time.monotonic() - start < 0.1
 
 
-def test_token_bucket_rate_stored():
+async def test_token_bucket_rate_stored():
     bucket = TokenBucket(rate=25)
     assert bucket._rate == 25
 
 
-def test_invalid_rate_raises():
+async def test_invalid_rate_raises():
     with pytest.raises(ValueError):
         TokenBucket(rate=0)

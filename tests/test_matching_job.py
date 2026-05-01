@@ -50,22 +50,29 @@ async def _ensure_schema():
 @pytest.fixture(autouse=True)
 async def _cleanup_matching_fixture_rows():
     if not _testdb_reachable():
+        yield
         return
-    user_ids_subquery = (
-        select(User.id)
-        .where(User.telegram_user_id >= 300000)
-        .where(User.telegram_user_id < 301000)
-    )
-    async with async_session_factory() as db:
-        await db.execute(delete(DeliveryLog).where(DeliveryLog.user_id.in_(user_ids_subquery)))
-        await db.execute(delete(DeliveryQueue).where(DeliveryQueue.user_id.in_(user_ids_subquery)))
-        await db.execute(delete(Subscription).where(Subscription.user_id.in_(user_ids_subquery)))
-        await db.execute(
-            delete(User)
+
+    async def _cleanup() -> None:
+        user_ids_subquery = (
+            select(User.id)
             .where(User.telegram_user_id >= 300000)
             .where(User.telegram_user_id < 301000)
         )
-        await db.commit()
+        async with async_session_factory() as db:
+            await db.execute(delete(DeliveryLog).where(DeliveryLog.user_id.in_(user_ids_subquery)))
+            await db.execute(delete(DeliveryQueue).where(DeliveryQueue.user_id.in_(user_ids_subquery)))
+            await db.execute(delete(Subscription).where(Subscription.user_id.in_(user_ids_subquery)))
+            await db.execute(
+                delete(User)
+                .where(User.telegram_user_id >= 300000)
+                .where(User.telegram_user_id < 301000)
+            )
+            await db.commit()
+
+    await _cleanup()
+    yield
+    await _cleanup()
 
 
 def _fp() -> str:

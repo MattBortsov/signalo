@@ -2,14 +2,14 @@
 
 Uses environment variable injection (no real DB needed for unit tests).
 Integration tests that need Postgres should use the docker-compose `test`
-profile DB (ports 5433) and import this conftest.
+profile DB (port 15433 by default) and import this conftest.
 """
 import os
 import pytest
 import pytest_asyncio
 
 # Set sane defaults BEFORE any shared.* import so get_settings() doesn't fail
-os.environ.setdefault("DATABASE_URL", "postgresql+asyncpg://postgres:changeme@localhost:5432/tgmonitor_test")
+os.environ.setdefault("DATABASE_URL", "postgresql+asyncpg://postgres:changeme@localhost:15433/tgmonitor_test")
 os.environ.setdefault("REDIS_URL", "redis://localhost:6379/1")
 os.environ.setdefault("TELEGRAM_BOT_TOKEN", "test-token")
 os.environ.setdefault("ADMIN_USER_IDS", "111,222")

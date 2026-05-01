@@ -1,6 +1,6 @@
 """Tests for INF-02: Alembic migrations run automatically on startup.
 
-Run against the docker-compose `test` profile DB (db_test on port 5433).
+Run against the docker-compose `test` profile DB (db_test on port 15433 by default).
 Skips automatically if the test DB is unreachable.
 """
 import os

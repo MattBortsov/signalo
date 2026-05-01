@@ -62,11 +62,11 @@ docker compose exec backend python manage.py seed --channel @your_channel
 pip install -r requirements-dev.txt
 ```
 
-### Start the test DB (isolated profile, port 5433)
+### Start the test DB (isolated profile, port 15433)
 
 ```bash
 docker compose --profile test up -d db_test
-DATABASE_URL=postgresql+asyncpg://postgres:changeme@localhost:5433/tgmonitor_test pytest tests/ -v
+DATABASE_URL=postgresql+asyncpg://postgres:changeme@localhost:15433/tgmonitor_test pytest tests/ -v
 ```
 
 ### Run the unit-only subset (no DB needed)
@@ -93,6 +93,7 @@ See `.env.example` for the full list. Required for full operation:
 | Var | Purpose |
 |-----|---------|
 | `DATABASE_URL` | `postgresql+asyncpg://...` (Postgres async DSN) |
+| `TEST_POSTGRES_PORT` | Host port for the isolated test Postgres (`15433` by default) |
 | `REDIS_URL` | `redis://redis:6379/0` |
 | `TELEGRAM_API_ID` / `TELEGRAM_API_HASH` | From https://my.telegram.org (Telethon, Phase 1) |
 | `TELEGRAM_BOT_TOKEN` | From @BotFather (aiogram bot) |
@@ -120,3 +121,4 @@ See `.env.example` for the full list. Required for full operation:
 ## Phase Roadmap
 
 See `.planning/ROADMAP.md`. Phases 1–6 build progressively on this foundation.
+# signalo

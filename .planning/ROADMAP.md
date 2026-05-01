@@ -42,7 +42,7 @@ Decimal phases appear between their surrounding integers in numeric order.
   - Logging config (JSON formatter, correlation ID middleware)
   - Test DB Compose profile
   - Admin bootstrap script or Alembic seed migration
-**Plans**: TBD
+**Plans**: 1 plan
 
 ### Phase 1: Schema & Ingestion
 **Goal**: The full data foundation exists and the Telethon ingestion pipeline runs continuously with per-job structured observability
@@ -64,7 +64,7 @@ Decimal phases appear between their surrounding integers in numeric order.
   - Alembic migration files for `sources` and `raw_messages`
   - Source and raw_message CRUD API (FastAPI routes)
   - Working Telethon poller with per-job structured logging, retry counters, and FloodWait event logging
-**Plans**: TBD
+**Plans**: 1 plan
 
 ### Phase 2: Classification Pipeline
 **Goal**: Every new raw message is classified and, if it is a vacancy, a normalized vacancy record exists in the database
@@ -183,19 +183,37 @@ Plans:
   - APScheduler integration wiring all jobs (classification, matching, instant dispatch, digest dispatch)
   - Full restart resilience verification
   - Metrics / observability summary (job durations, error rates visible in logs)
-**Plans**: TBD
+**Plans**: 3 plans
+Plans:
+- [ ] 06-01-PLAN.md — Backend APScheduler migration: shared scheduler helpers, polling/classification/matching jobs, FastAPI lifespan wiring
+- [ ] 06-02-PLAN.md — Bot APScheduler migration: instant interval job, digest cron job, bot lifecycle shutdown
+- [ ] 06-03-PLAN.md — Production hardening: scheduler integration tests, restart resilience tests, operational UAT
+
+### Phase 7: Matching Correctness & Cleanup
+**Goal**: Vacancy status transitions correctly after matching (new→active), dead digest code is consolidated, and all REQUIREMENTS.md tracking lags are resolved
+**Depends on**: Phase 6
+**Requirements**: MAT-01, VAC-01
+**Gap Closure**: Closes gaps from v1.0 milestone audit
+**Success Criteria** (what must be TRUE):
+  1. After the matching job processes a vacancy, its status transitions from `new` to `active`; vacancies no longer accumulate unbounded in the `new` pool
+  2. `bot/delivery/digest.py` dead `_run_digest_cycle` is removed; digest logic lives exclusively in `bot/delivery/loop.py`
+  3. All REQUIREMENTS.md checkboxes reflect actual implementation state (CLS-02, CLS-03, SUB-03, MAT-02, MAT-03, JOB-01–04 marked complete)
+**Plans**: 1 plan
+Plans:
+- [ ] 07-01-PLAN.md — Vacancy status transition (new→active) in matching job + test coverage + REQUIREMENTS.md cleanup
 
 ## Progress
 
 **Execution Order:**
-Phases execute in numeric order: 0 → 1 → 2 → 3 → 4 → 5 → 6
+Phases execute in numeric order: 0 → 1 → 2 → 3 → 4 → 5 → 6 → 7
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 0. Foundations | 3/3 | Complete | 2026-04-27 |
 | 1. Schema & Ingestion | 4/4 | Complete   | 2026-04-29 |
-| 2. Classification Pipeline | 2/4 | In Progress|  |
-| 3. Subscriptions & Matching | 1/3 | In Progress|  |
-| 4. Bot UX & Delivery API | 0/TBD | Not started | - |
-| 5. Dispatcher Reliability | 1/3 | In Progress|  |
-| 6. Scheduler & Hardening | 0/TBD | Not started | - |
+| 2. Classification Pipeline | 4/4 | Complete | 2026-04-29 |
+| 3. Subscriptions & Matching | 4/4 | Complete | 2026-04-30 |
+| 4. Bot UX & Delivery API | 3/3 | Complete | 2026-04-30 |
+| 5. Dispatcher Reliability | 3/3 | Complete | 2026-05-01 |
+| 6. Scheduler & Hardening | 3/3 | Complete | 2026-05-01 |
+| 7. Matching Correctness & Cleanup | 1/1 | Complete   | 2026-05-01 |

@@ -3,13 +3,13 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: unknown
-stopped_at: Completed 05-01-PLAN.md
-last_updated: "2026-05-01T08:24:44.643Z"
+stopped_at: Completed 07-01-PLAN.md
+last_updated: "2026-05-01T13:06:07.898Z"
 progress:
-  total_phases: 7
-  completed_phases: 5
-  total_plans: 20
-  completed_plans: 19
+  total_phases: 8
+  completed_phases: 8
+  total_plans: 24
+  completed_plans: 25
 ---
 
 # Project State
@@ -19,12 +19,12 @@ progress:
 See: .planning/PROJECT.md (updated 2026-04-27)
 
 **Core value:** Users receive only the vacancies that match their personal filters — no noise, no duplicates, never the same posting twice.
-**Current focus:** Phase 05 — dispatcher-reliability
+**Current focus:** Phase 07 — matching-correctness
 
 ## Current Position
 
-Phase: 05 (dispatcher-reliability) — EXECUTING
-Plan: 1 of 3
+Phase: 07 (matching-correctness) — EXECUTING
+Plan: 1 of 1
 
 ## Performance Metrics
 
@@ -56,6 +56,8 @@ Plan: 1 of 3
 | Phase 02-classification-pipeline P02 | 6 | 2 tasks | 3 files |
 | Phase 03 P01 | 8 | 3 tasks | 5 files |
 | Phase 05 P01 | 900s | 2 tasks | 8 files |
+| Phase 05-dispatcher-reliability P02 | 15 | 2 tasks | 4 files |
+| Phase 07 P01 | 361 | 3 tasks | 4 files |
 
 ## Accumulated Context
 
@@ -100,6 +102,9 @@ Recent decisions affecting current work:
 - [Phase 02-classification-pipeline]: start_classification_task returns None when GEMINI_API_KEY empty — logs classifier.disabled instead of spinning with errors
 - [Phase 03]: ARRAY(Text) columns on Subscription for multi-value filter fields (include_keywords, exclude_keywords, skills, locations, work_formats, seniority_levels)
 - [Phase 03]: uq_subscriptions_user_id enforces one-subscription-per-user; uq_delivery_log_user_vacancy prevents duplicate deliveries at DB level
+- [Phase 05]: Token-bucket uses _tokens/_last_refill refill (not sliding window) for sub-second precision; acquire() in _send_one not cycle loop
+- [Phase 07]: vacancy.status flips new->active unconditionally after processing to bound the new pool
+- [Phase 07]: digest.py reduced to parse_digest_schedule only; live dispatch canonical in loop.py
 
 ### Pending Todos
 
@@ -113,6 +118,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-05-01T08:24:44.641Z
-Stopped at: Completed 05-01-PLAN.md
+Last session: 2026-05-01T13:06:07.896Z
+Stopped at: Completed 07-01-PLAN.md
 Resume file: None

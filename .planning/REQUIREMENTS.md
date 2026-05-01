@@ -22,8 +22,8 @@
 ### Classification
 
 - [x] **CLS-01**: System applies rule-based prefilter to each raw message, classifying as VACANCY / NOT_VACANCY / AMBIGUOUS
-- [ ] **CLS-02**: System sends only AMBIGUOUS messages to Gemini 2.5 Flash Lite for structured extraction
-- [ ] **CLS-03**: Gemini extraction produces: title, company, seniority, work_format, location, salary_min, salary_max, currency, skills (list), contact, apply_url, confidence_score
+- [x] **CLS-02**: System sends only AMBIGUOUS messages to Gemini 2.5 Flash Lite for structured extraction
+- [x] **CLS-03**: Gemini extraction produces: title, company, seniority, work_format, location, salary_min, salary_max, currency, skills (list), contact, apply_url, confidence_score
 - [x] **CLS-04**: System stores partial results when extraction confidence is low (nullable fields allowed)
 
 ### Vacancies
@@ -42,22 +42,22 @@
 
 - [x] **SUB-01**: User can create exactly one subscription with a personal filter profile
 - [x] **SUB-02**: Subscription filter includes: include_keywords (list), exclude_keywords (list), skills (list), locations (list), work_formats (multi-select: remote/hybrid/office), seniority_levels (multi-select), salary_min (optional, per-currency: USD or RUB), salary_currency
-- [ ] **SUB-03**: User can view and edit their subscription via /settings (FSM wizard with pre-populated current values)
+- [x] **SUB-03**: User can view and edit their subscription via /settings (FSM wizard with pre-populated current values)
 - [x] **SUB-04**: User can pause subscription via /pause and resume via /resume without losing filter data
 
 ### Matching
 
-- [ ] **MAT-01**: System matches new vacancies against active subscriptions using hard-filter SQL logic
-- [ ] **MAT-02**: Hard filters applied in order: exclude_keywords, work_format, seniority, salary_min (if vacancy salary is specified and in matching currency)
-- [ ] **MAT-03**: Passing vacancies are written to delivery_queue with match metadata (which criteria fired)
+- [x] **MAT-01**: System matches new vacancies against active subscriptions using hard-filter SQL logic
+- [x] **MAT-02**: Hard filters applied in order: exclude_keywords, work_format, seniority, salary_min (if vacancy salary is specified and in matching currency)
+- [x] **MAT-03**: Passing vacancies are written to delivery_queue with match metadata (which criteria fired)
 - [x] **MAT-04**: System never re-sends a vacancy already in delivery_log for a given user (user_id + vacancy_id unique constraint)
 
 ### Delivery
 
 - [x] **DEL-01**: Instant delivery mode: dispatcher sends vacancy from delivery_queue within ~30 seconds of match
-- [ ] **DEL-02**: Digest delivery mode: APScheduler sends batched matches 1–4x per day per user schedule
-- [ ] **DEL-03**: Delivery is rate-limited to ≤25 messages/second via token-bucket throttle
-- [ ] **DEL-04**: On Telegram 429 error, dispatcher pauses queue and retries after retry_after interval without dropping messages
+- [x] **DEL-02**: Digest delivery mode: APScheduler sends batched matches 1–4x per day per user schedule
+- [x] **DEL-03**: Delivery is rate-limited to ≤25 messages/second via token-bucket throttle
+- [x] **DEL-04**: On Telegram 429 error, dispatcher pauses queue and retries after retry_after interval without dropping messages
 - [x] **DEL-05**: Vacancy card format: title, company, work_format, seniority, salary (or "not specified"), skills, source channel link, "Matched: {criteria list}" explanation line
 
 ### Bot UX
@@ -69,10 +69,10 @@
 
 ### Background Jobs
 
-- [ ] **JOB-01**: Classification job runs every 2 minutes processing unclassified raw_messages
-- [ ] **JOB-02**: Matching job runs every 5 minutes processing unmatched new vacancies
-- [ ] **JOB-03**: Instant delivery dispatcher runs every 30 seconds draining delivery_queue for instant-mode users
-- [ ] **JOB-04**: Digest dispatcher runs on APScheduler cron, sending batches to digest-mode users
+- [x] **JOB-01**: Classification job runs every 2 minutes processing unclassified raw_messages
+- [x] **JOB-02**: Matching job runs every 5 minutes processing unmatched new vacancies
+- [x] **JOB-03**: Instant delivery dispatcher runs every 30 seconds draining delivery_queue for instant-mode users
+- [x] **JOB-04**: Digest dispatcher runs on APScheduler cron, sending batches to digest-mode users
 
 ### Infrastructure
 
@@ -134,10 +134,10 @@
 | ING-03 | Phase 1: Schema & Ingestion | Complete |
 | ING-04 | Phase 1: Schema & Ingestion | Complete |
 | CLS-01 | Phase 2: Classification Pipeline | Complete |
-| CLS-02 | Phase 2: Classification Pipeline | Pending |
-| CLS-03 | Phase 2: Classification Pipeline | Pending |
+| CLS-02 | Phase 2: Classification Pipeline | Complete |
+| CLS-03 | Phase 2: Classification Pipeline | Complete |
 | CLS-04 | Phase 2: Classification Pipeline | Complete |
-| VAC-01 | Phase 2: Classification Pipeline | Complete |
+| VAC-01 | Phase 7: Matching Correctness & Cleanup | Complete |
 | VAC-02 | Phase 2: Classification Pipeline | Complete |
 | VAC-03 | Phase 2: Classification Pipeline | Complete |
 | USR-01 | Phase 3: Subscriptions & Matching | Complete |
@@ -145,11 +145,11 @@
 | USR-03 | Phase 3: Subscriptions & Matching | Complete |
 | SUB-01 | Phase 3: Subscriptions & Matching | Complete |
 | SUB-02 | Phase 3: Subscriptions & Matching | Complete |
-| SUB-03 | Phase 3: Subscriptions & Matching | Pending |
+| SUB-03 | Phase 3: Subscriptions & Matching | Complete |
 | SUB-04 | Phase 3: Subscriptions & Matching | Complete |
-| MAT-01 | Phase 3: Subscriptions & Matching | Pending |
-| MAT-02 | Phase 3: Subscriptions & Matching | Pending |
-| MAT-03 | Phase 3: Subscriptions & Matching | Pending |
+| MAT-01 | Phase 7: Matching Correctness & Cleanup | Complete |
+| MAT-02 | Phase 3: Subscriptions & Matching | Complete |
+| MAT-03 | Phase 3: Subscriptions & Matching | Complete |
 | MAT-04 | Phase 3: Subscriptions & Matching | Complete |
 | BOT-01 | Phase 4: Bot UX & Delivery API | Complete |
 | BOT-02 | Phase 4: Bot UX & Delivery API | Complete |
@@ -157,13 +157,13 @@
 | BOT-04 | Phase 4: Bot UX & Delivery API | Complete |
 | DEL-01 | Phase 4: Bot UX & Delivery API | Complete |
 | DEL-05 | Phase 4: Bot UX & Delivery API | Complete |
-| DEL-02 | Phase 5: Dispatcher Reliability | Pending |
-| DEL-03 | Phase 5: Dispatcher Reliability | Pending |
-| DEL-04 | Phase 5: Dispatcher Reliability | Pending |
-| JOB-01 | Phase 6: Scheduler & Hardening | Pending |
-| JOB-02 | Phase 6: Scheduler & Hardening | Pending |
-| JOB-03 | Phase 6: Scheduler & Hardening | Pending |
-| JOB-04 | Phase 6: Scheduler & Hardening | Pending |
+| DEL-02 | Phase 5: Dispatcher Reliability | Complete |
+| DEL-03 | Phase 5: Dispatcher Reliability | Complete |
+| DEL-04 | Phase 5: Dispatcher Reliability | Complete |
+| JOB-01 | Phase 6: Scheduler & Hardening | Complete |
+| JOB-02 | Phase 6: Scheduler & Hardening | Complete |
+| JOB-03 | Phase 6: Scheduler & Hardening | Complete |
+| JOB-04 | Phase 6: Scheduler & Hardening | Complete |
 
 **Coverage:**
 - v1 requirements: 42 total
@@ -173,3 +173,4 @@
 ---
 *Requirements defined: 2026-04-27*
 *Last updated: 2026-04-27 after roadmap revision (Phase 0 added; Phase 4 split into Phase 4 + Phase 5; old Phase 5 renumbered to Phase 6; INF-01/INF-02 moved to Phase 0; observability and quality gates added)*
+*Phase 7 update 2026-05-01: VAC-01 + MAT-01 closed (vacancy status transitions new->active in matching cycle; dead digest code consolidated).*

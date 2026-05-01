@@ -17,7 +17,7 @@ Decimal phases appear between their surrounding integers in numeric order.
 - [x] **Phase 2: Classification Pipeline** - Rule-based prefilter + Gemini extraction produces normalized vacancy records (completed 2026-04-29)
 - [ ] **Phase 3: Subscriptions & Matching** - User registration, filter profiles, and matching engine writes to delivery_queue
 - [ ] **Phase 4: Bot UX & Delivery API** - aiogram bot onboards users, FSM wizard, instant delivery happy path, vacancy card format
-- [ ] **Phase 5: Dispatcher Reliability** - Rate limiting, 429 retry/backoff, digest delivery mode, delivery idempotency
+- [x] **Phase 5: Dispatcher Reliability** - Rate limiting, 429 retry/backoff, digest delivery mode, delivery idempotency
 - [ ] **Phase 6: Scheduler & Hardening** - APScheduler jobs automate the full pipeline; system is production-ready
 
 ## Phase Details
@@ -160,7 +160,11 @@ Plans:
   - 429 retry/backoff handler
   - Digest delivery mode with schedule logic
   - Delivery idempotency guard (delivery_log unique constraint enforcement)
-**Plans**: TBD
+**Plans**: 3 plans
+Plans:
+- [x] 05-01-PLAN.md — Wave 0: migration 0006 (digest_schedule + retry_count) + Phase 5 settings + test stubs
+- [x] 05-02-PLAN.md — Token bucket rate limiter + 429 retry / max-retries handling in _send_one (DEL-03, DEL-04)
+- [x] 05-03-PLAN.md — Digest formatter + run_digest_loop + bot/main.py wiring (DEL-02)
 
 ### Phase 6: Scheduler & Hardening
 **Goal**: All pipeline stages run automatically on schedule, the system handles load and errors gracefully, and it is ready for continuous production operation
@@ -193,5 +197,5 @@ Phases execute in numeric order: 0 → 1 → 2 → 3 → 4 → 5 → 6
 | 2. Classification Pipeline | 2/4 | In Progress|  |
 | 3. Subscriptions & Matching | 1/3 | In Progress|  |
 | 4. Bot UX & Delivery API | 0/TBD | Not started | - |
-| 5. Dispatcher Reliability | 0/TBD | Not started | - |
+| 5. Dispatcher Reliability | 1/3 | In Progress|  |
 | 6. Scheduler & Hardening | 0/TBD | Not started | - |

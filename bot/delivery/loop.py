@@ -5,19 +5,21 @@ from __future__ import annotations
 import asyncio
 from collections import deque
 from dataclasses import dataclass
+from datetime import datetime, timezone
 from time import monotonic
 
 import structlog
 from aiogram import Bot
 from aiogram.exceptions import TelegramAPIError, TelegramRetryAfter
 from sqlalchemy import select
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import selectinload
 
-from bot.delivery.formatter import format_vacancy_card
+from bot.delivery.formatter import MAX_CARD_LEN, format_digest_line, format_vacancy_card
 from bot.delivery.token_bucket import TokenBucket
 from shared.config import get_settings
 from shared.database import async_session_factory
-from shared.models import DeliveryLog, DeliveryQueue, RawMessage, Vacancy
+from shared.models import DeliveryLog, DeliveryQueue, RawMessage, User, Vacancy
 
 log = structlog.get_logger()
 
@@ -220,4 +222,163 @@ async def run_delivery_loop(bot: Bot) -> None:
             await asyncio.sleep(settings.delivery_loop_interval_sec)
     except asyncio.CancelledError:
         log.info("delivery.loop.cancelled")
+        raise
+
+
+# ---------------------------------------------------------------------------
+# Digest delivery path (DEL-02)
+# ---------------------------------------------------------------------------
+
+DIGEST_CHUNK_SEPARATOR = "\n"
+DIGEST_HEADER_TEMPLATE = "📬 Дайджест ({count} вакансий):\n"
+
+
+def _schedule_matches_now(schedule_str: str, now: datetime | None = None) -> bool:
+    if not schedule_str:
+        return False
+    now = now or datetime.now(timezone.utc)
+    current = f"{now.hour:02d}:{now.minute:02d}"
+    slots = [s.strip() for s in schedule_str.split(",") if s.strip()]
+    return current in slots
+
+
+async def _fetch_digest_pending(db) -> list[DeliveryQueue]:
+    stmt = (
+        select(DeliveryQueue)
+        .join(User, User.id == DeliveryQueue.user_id)
+        .where(
+            DeliveryQueue.status == PENDING_STATUS,
+            User.delivery_mode == "digest",
+        )
+        .options(
+            selectinload(DeliveryQueue.vacancy)
+            .selectinload(Vacancy.raw_message)
+            .selectinload(RawMessage.source),
+            selectinload(DeliveryQueue.user),
+        )
+        .order_by(DeliveryQueue.user_id, DeliveryQueue.id)
+    )
+    return list((await db.execute(stmt)).scalars().all())
+
+
+def _chunk_lines(lines: list[str], max_len: int) -> list[str]:
+    chunks: list[str] = []
+    current: list[str] = []
+    current_len = 0
+    for line in lines:
+        add_len = len(line) + 1  # newline
+        if current and current_len + add_len > max_len:
+            chunks.append("\n".join(current))
+            current = [line]
+            current_len = len(line) + 1
+        else:
+            current.append(line)
+            current_len += add_len
+    if current:
+        chunks.append("\n".join(current))
+    return chunks
+
+
+async def _send_digest_for_user(bot: Bot, db, user, items: list[DeliveryQueue]) -> None:
+    to_send: list[DeliveryQueue] = []
+    for item in items:
+        if await _already_delivered(db, user.id, item.vacancy.id):
+            item.status = SENT_STATUS
+            log.info(
+                "delivery.skip_already_logged",
+                user_id=user.id,
+                vacancy_id=item.vacancy.id,
+                mode="digest",
+            )
+            continue
+        to_send.append(item)
+    if not to_send:
+        return
+    lines: list[str] = []
+    for item in to_send:
+        raw = item.vacancy.raw_message
+        source_username = raw.source.username if (raw and raw.source) else "unknown"
+        msg_id = raw.telegram_message_id if raw else 0
+        lines.append(format_digest_line(item.vacancy, source_username, msg_id))
+    header = DIGEST_HEADER_TEMPLATE.format(count=len(to_send))
+    full_body = header + "\n".join(lines)
+    if len(full_body) <= MAX_CARD_LEN:
+        chunks = [full_body]
+    else:
+        chunks = _chunk_lines(lines, MAX_CARD_LEN - len(header))
+        chunks = [header + c for c in chunks]
+    for chunk in chunks:
+        await _get_token_bucket().acquire()
+        try:
+            await bot.send_message(chat_id=user.telegram_user_id, text=chunk)
+        except TelegramAPIError as e:
+            log.error("delivery.digest_failed", user_id=user.id, error=str(e))
+            return  # leave items pending → retry next cycle
+    for item in to_send:
+        item.status = SENT_STATUS
+        db.add(DeliveryLog(user_id=user.id, vacancy_id=item.vacancy.id))
+    try:
+        await db.flush()
+    except IntegrityError:
+        await db.rollback()
+        log.info(
+            "delivery.skip_race",
+            user_id=user.id,
+            vacancy_count=len(to_send),
+            mode="digest",
+        )
+        for item in to_send:
+            item.status = SENT_STATUS
+        return
+    log.info(
+        "delivery.digest_sent",
+        user_id=user.id,
+        vacancy_count=len(to_send),
+        chunks=len(chunks),
+    )
+
+
+async def _run_digest_cycle(bot: Bot) -> None:
+    async with async_session_factory() as db:
+        pending = await _fetch_digest_pending(db)
+        by_user: dict[int, list[DeliveryQueue]] = {}
+        for item in pending:
+            by_user.setdefault(item.user.id, []).append(item)
+        firing = [
+            uid for uid, items in by_user.items()
+            if items and _schedule_matches_now(items[0].user.digest_schedule)
+        ]
+        log.info(
+            "delivery.digest.cycle",
+            digest_users_pending=len(by_user),
+            digest_users_firing=len(firing),
+        )
+        for uid in firing:
+            items = by_user[uid]
+            user = items[0].user
+            try:
+                await _send_digest_for_user(bot, db, user, items)
+                await db.commit()
+            except Exception:
+                await db.rollback()
+                log.error("delivery.digest_user_failed", user_id=uid, exc_info=True)
+
+
+async def run_digest_loop(bot: Bot) -> None:
+    settings = get_settings()
+    log.info(
+        "delivery.digest.loop.start",
+        interval_sec=settings.digest_check_interval_sec,
+    )
+    try:
+        while True:
+            try:
+                await _run_digest_cycle(bot)
+            except asyncio.CancelledError:
+                raise
+            except Exception:
+                log.error("delivery.digest.cycle_failed", exc_info=True)
+            await asyncio.sleep(settings.digest_check_interval_sec)
+    except asyncio.CancelledError:
+        log.info("delivery.digest.loop.cancelled")
         raise

@@ -6,3 +6,4 @@ pydantic-settings==2.3.4
 structlog==25.5.0
 python-dotenv==1.2.1
 httpx==0.28.1
+apscheduler==3.11.2

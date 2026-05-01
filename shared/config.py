@@ -57,6 +57,15 @@ class Settings(BaseSettings):
     delivery_loop_interval_sec: int = 30
     delivery_loop_batch_size: int = 50
 
+    # Dispatcher reliability (Phase 5)
+    token_bucket_rate: int = 25                # tokens per second (DEL-03)
+    max_delivery_retries: int = 3              # per-item retry cap on 429 (DEL-04)
+    digest_check_interval_sec: int = 60        # digest loop tick (DEL-02)
+    delivery_rate_limit_per_sec: int = 25
+    delivery_retry_max_attempts: int = 5
+    delivery_retry_default_after_sec: int = 1
+    digest_loop_interval_sec: int = 30
+
     # Service identifier (set per-process: "backend" or "bot")
     service_name: str = "backend"
 

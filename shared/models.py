@@ -166,6 +166,7 @@ class User(Base):
     timezone: Mapped[str] = mapped_column(String(64), nullable=False, server_default="UTC")
     notifications_enabled: Mapped[bool] = mapped_column(Boolean, nullable=False, server_default=sa_true())
     delivery_mode: Mapped[str] = mapped_column(String(16), nullable=False, server_default="instant")  # instant|digest
+    digest_schedule: Mapped[str] = mapped_column(String(64), nullable=False, server_default="09:00,21:00")
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), nullable=False)
 
 
@@ -201,6 +202,7 @@ class DeliveryQueue(Base):
     vacancy_id: Mapped[int] = mapped_column(ForeignKey("vacancies.id", ondelete="CASCADE"), nullable=False, index=True)
     matched_criteria: Mapped[list] = mapped_column(JSONB, nullable=False, server_default="[]")
     status: Mapped[str] = mapped_column(String(16), nullable=False, server_default="pending", index=True)  # pending|sent|failed
+    retry_count: Mapped[int] = mapped_column(Integer, nullable=False, server_default="0")
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), nullable=False)
     vacancy: Mapped["Vacancy"] = relationship("Vacancy", foreign_keys=[vacancy_id], lazy="select")
     user: Mapped["User"] = relationship("User", foreign_keys=[user_id], lazy="select")

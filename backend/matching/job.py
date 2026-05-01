@@ -37,6 +37,7 @@ class MatchingCycleResult:
     skipped_by_filters: int = 0
     skipped_existing_delivery: int = 0
     skipped_ineligible_subscription: int = 0
+    vacancies_activated: int = 0
 
 
 def _to_lower_list(values: list[str] | None) -> list[str]:
@@ -233,6 +234,9 @@ async def run_matching_cycle(db: AsyncSession) -> MatchingCycleResult:
             except IntegrityError:
                 result.skipped_existing_delivery += 1
 
+        vacancy.status = VacancyStatus.active
+        result.vacancies_activated += 1
+
     await db.commit()
     log.info(
         "matching.cycle_summary",
@@ -241,5 +245,6 @@ async def run_matching_cycle(db: AsyncSession) -> MatchingCycleResult:
         skipped_by_filters=result.skipped_by_filters,
         skipped_existing_delivery=result.skipped_existing_delivery,
         skipped_ineligible_subscription=result.skipped_ineligible_subscription,
+        vacancies_activated=result.vacancies_activated,
     )
     return result

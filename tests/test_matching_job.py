@@ -11,7 +11,7 @@ from sqlalchemy import delete, select
 
 from backend.matching.job import run_matching_cycle
 from shared.database import async_session_factory
-from shared.models import DeliveryLog, DeliveryQueue, OpportunityCategory, Subscription, User, Vacancy
+from shared.models import DeliveryLog, DeliveryQueue, OpportunityCategory, Subscription, User, Vacancy, VacancyStatus
 
 
 def _testdb_reachable() -> bool:
@@ -116,6 +116,7 @@ async def _seed_vacancy(
     salary_min: int | None = None,
     currency: str | None = None,
     opportunity_category: str = OpportunityCategory.job.value,
+    status: VacancyStatus = VacancyStatus.new,
 ) -> Vacancy:
     async with async_session_factory() as db:
         vacancy = Vacancy(
@@ -127,6 +128,7 @@ async def _seed_vacancy(
             salary_min=salary_min,
             currency=currency,
             opportunity_category=opportunity_category,
+            status=status,
         )
         db.add(vacancy)
         await db.commit()
@@ -285,3 +287,53 @@ async def test_paused_subscription_does_not_match():
         )
         queue_row = rows.scalar_one_or_none()
     assert queue_row is None
+
+
+@pytestmark_db
+@pytest.mark.asyncio
+async def test_matching_transitions_vacancy_status_to_active():
+    await _seed_user_and_subscription(300010, include_keywords=["python"])
+    vacancy = await _seed_vacancy(
+        title="Python backend engineer",
+        raw_text="python FastAPI",
+        status=VacancyStatus.new,
+    )
+    async with async_session_factory() as db:
+        await run_matching_cycle(db)
+        refreshed = await db.get(Vacancy, vacancy.id)
+        assert refreshed.status == VacancyStatus.active
+
+
+@pytestmark_db
+@pytest.mark.asyncio
+async def test_matching_transitions_status_even_when_no_subscriptions_match():
+    # Vacancy with an exclude_keyword that filters it out — no match, but status must still flip.
+    await _seed_user_and_subscription(300011, include_keywords=["python"], exclude_keywords=["php"])
+    vacancy = await _seed_vacancy(
+        title="PHP developer",
+        raw_text="php laravel",
+        status=VacancyStatus.new,
+    )
+    async with async_session_factory() as db:
+        await run_matching_cycle(db)
+        refreshed = await db.get(Vacancy, vacancy.id)
+        assert refreshed.status == VacancyStatus.active
+
+
+@pytestmark_db
+@pytest.mark.asyncio
+async def test_matching_does_not_reprocess_active_vacancies():
+    await _seed_user_and_subscription(300012, include_keywords=["python"])
+    _vac_new = await _seed_vacancy(
+        title="Python new role",
+        raw_text="python async",
+        status=VacancyStatus.new,
+    )
+    _vac_active = await _seed_vacancy(
+        title="Python active role",
+        raw_text="python sync",
+        status=VacancyStatus.active,
+    )
+    async with async_session_factory() as db:
+        result = await run_matching_cycle(db)
+    assert result.processed_vacancies == 1
